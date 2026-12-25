@@ -1196,6 +1196,8 @@
         ],
         downMonthly: 34100,
         downPlan: '광랜안심 100M + 실속형 (월 34,100원)',
+        downMonthlySh: 45100,
+        downPlanSh: '광랜안심 100M + 실속형 + 스마트홈 (월 45,100원)',
         installWeekday: 56100,
         installWeekend: 70125,
         installShAddon: 33000,
@@ -1341,7 +1343,10 @@
       const yearDiff = monthDiff * 12;
       const totalDiff = yearDiff + uSixDiff;
       const netGain = totalGift - totalDiff - curPenalty;
-      const downDiff = pick.downMonthly - curMonthly;
+      const useLgShDown = !!(pick.smartHome && state.smartHome && pick.downPlanSh);
+      const effDownMonthly = useLgShDown ? pick.downMonthlySh : pick.downMonthly;
+      const effDownPlan = useLgShDown ? pick.downPlanSh : pick.downPlan;
+      const downDiff = effDownMonthly - curMonthly;
 
       $('pvTitle').textContent = uCnt > 0
         ? `인+TV · 유심 이동(${uCnt}명) 비교 견적서`
@@ -1405,13 +1410,13 @@
       const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
       const fmtMan = n => (n % 10000 === 0) ? `${n / 10000}만` : fmt(n);
       const uBreakdown = (uCnt > 0 && uGiftTotal > 0) ? `인+TV ${fmtMan(giftAmt)} + 유심 ${fmtMan(uGiftTotal)}` : giftDesc;
-      const dpMatchCard = pick.downPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
+      const dpMatchCard = effDownPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
       $('pvNewGift').innerHTML = `${fmt(totalGift)}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${uBreakdown})</span>`;
       $('pvNoteInstall').textContent = instText;
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       $('pvNewDown').innerHTML = dpMatchCard
         ? `${dpMatchCard[1].trim()}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${dpMatchCard[2].trim()})</span>`
-        : pick.downPlan;
+        : effDownPlan;
 
       // Total payment comparison strip (1Y for MIT, 1Y I+TV + 6M USIM for UIT/MUIT+)
       const curTotalPay = curMonthly * 12 + (uCnt > 0 ? uCurM * uCnt * 6 : 0);
@@ -1425,8 +1430,8 @@
       const downDiffText = downDiff === 0
         ? '동일'
         : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`);
-      const dpMatch = pick.downPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
-      const dpName = dpMatch ? dpMatch[1].trim() : pick.downPlan;
+      const dpMatch = effDownPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
+      const dpName = dpMatch ? dpMatch[1].trim() : effDownPlan;
       const dpPrice = dpMatch ? dpMatch[2].trim() : '';
       const dpLine = dpPrice ? `${dpPrice} · <strong>${downDiffText}</strong>` : `현재 대비 <strong>${downDiffText}</strong>`;
       $('pvTl1Desc').innerHTML = (uCnt > 0 && uGiftTotal > 0)
@@ -1635,7 +1640,7 @@
         `• 총 지원금: ${fmt(totalGift)}${(uCnt > 0 && uGiftTotal > 0) ? ` (인+TV ${fmt(gift)} + 유심 ${fmt(uGiftTotal)})` : ` (${$('giftDesc').value.trim() || '현금 지원'})`}`,
         `• 첫 달 설치비(1회 별도 청구): ${instText}`,
         `• 실질 이득: ${fmtSigned(net)}${uCnt > 0 ? ' (인+TV 12개월 / 유심 M+6개월 유지)' : ''}`,
-        `• 1년 이후 최저 변경(인+TV): ${pick.downPlan}`,
+        `• 1년 이후 최저 변경(인+TV): ${(pick.smartHome && state.smartHome && pick.downPlanSh) ? pick.downPlanSh : pick.downPlan}`,
         uCnt > 0 ? `• 유심 이동: M+6개월 유지 후 통신사 이동·해지·기기변경 가능` : null,
         ``,
         `※ 본 안내는 작성일 기준 참고용이며, 설치 가능 속도와 결합 조건에 따라 일부 변동될 수 있습니다.`,
