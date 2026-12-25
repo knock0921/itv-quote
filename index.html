@@ -698,6 +698,42 @@
       </div>
 
       <div class="group">
+        <div class="group-title">🧩 결합 구성 (유심 이동 추가)</div>
+        <div class="seg" style="grid-template-columns: repeat(5, 1fr);" id="usimCountSeg">
+          <button type="button" data-uc="0" class="active">MIT</button>
+          <button type="button" data-uc="1">MUIT</button>
+          <button type="button" data-uc="2">MUUIT</button>
+          <button type="button" data-uc="3">MUUUIT</button>
+          <button type="button" data-uc="4">MUUUUIT</button>
+        </div>
+      </div>
+
+      <div class="group" id="usimGroup" style="display:none;">
+        <div class="group-title">📱 유심 이동 (U) 조건 <span style="margin-left:auto;font-size:10px;color:var(--brand);font-weight:800;">M+6개월 유지</span></div>
+        <div class="row-2">
+          <div class="field">
+            <label for="usimCurMonthly">기존 휴대폰 월요금 (1인)</label>
+            <input type="text" id="usimCurMonthly" inputmode="numeric" value="50,000" />
+            <div class="chips">
+              <button type="button" class="chip" data-ucur="30000">3만</button>
+              <button type="button" class="chip" data-ucur="50000">5만</button>
+              <button type="button" class="chip" data-ucur="69000">6.9만</button>
+              <button type="button" class="chip" data-ucur="85000">8.5만</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="usimGiftPer">유심 지원금 (1인당)</label>
+            <input type="text" id="usimGiftPer" inputmode="numeric" value="300,000" />
+            <div class="chips">
+              <button type="button" class="chip" data-ugift="200000">20만</button>
+              <button type="button" class="chip" data-ugift="300000">30만</button>
+              <button type="button" class="chip" data-ugift="350000">35만</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
         <div class="group-title">👤 고객 · 상담 정보</div>
         <div class="row-2">
           <div class="field">
@@ -834,7 +870,7 @@
           <!-- Header -->
           <header class="q-head">
             <div>
-              <h2>인터넷 · TV 맞춤 비교 견적서</h2>
+              <h2 id="pvTitle">인터넷 · TV 맞춤 비교 견적서</h2>
               <p class="q-head-sub">고객님 기존 요금 기준으로 1년 실질 이득과 이후 변경 요금까지 투명하게 비교해 드립니다.</p>
             </div>
             <div class="q-meta">
@@ -876,6 +912,7 @@
                   <div class="c-row"><span class="k">이용 상품</span><span class="v" id="pvCurPlan">-</span></div>
                   <div class="c-row"><span class="k">약정 상태</span><span class="v" id="pvCurContract">약정 만료</span></div>
                   <div class="c-row"><span class="k">1년 납부액</span><span class="v" id="pvCurYear">-</span></div>
+                  <div class="c-row" id="pvCurUsimRow" style="display:none;"><span class="k" id="pvCurUsimKey">기존 휴대폰</span><span class="v" id="pvCurUsim">-</span></div>
                   <div class="c-row"><span class="k">예상 위약금</span><span class="v" id="pvCurPen">-</span></div>
                   <div class="c-row"><span class="k">사은품 혜택</span><span class="v">없음 (0원)</span></div>
                 </div>
@@ -897,6 +934,7 @@
                   <div class="c-row"><span class="k">TV</span><span class="v" id="pvNewTv">-</span></div>
                   <div class="c-row" id="pvNewSmartRow" style="display:none;"><span class="k">스마트홈</span><span class="v" id="pvNewSmart">-</span></div>
                   <div class="c-row"><span class="k">결합 기준</span><span class="v" id="pvNewBundle">-</span></div>
+                  <div class="c-row" id="pvNewUsimRow" style="display:none;"><span class="k" id="pvNewUsimKey">유심 이동</span><span class="v" id="pvNewUsim">-</span></div>
                   <div class="c-row"><span class="k">총 지원금</span><span class="v" id="pvNewGift">-</span></div>
                   <div class="c-row"><span class="k">첫 달 설치비</span><span class="v" id="pvNewInstall">-</span></div>
                   <div class="c-row"><span class="k">1년 후 최저</span><span class="v" id="pvNewDown">-</span></div>
@@ -1067,8 +1105,16 @@
       return (v > 0 ? '+' : '-') + Math.abs(v).toLocaleString('ko-KR') + '원';
     };
 
+    const USIM_PLANS = {
+      SK: { name: 'T플랜 세이브', base: 33000, dc25: 24750 },
+      KT: { name: '초이스 90', base: 90000, dc25: 67500 },
+      LG: { name: '데이터플랜 MAX', base: 85000, dc25: 63750 },
+    };
+    const COMBO_LABELS = ['MIT', 'MUIT', 'MUUIT', 'MUUUIT', 'MUUUUIT'];
+
     const state = {
       store: 'deokcheon',
+      usimCount: 0,
       curCarrier: 'KT',
       curContract: '약정 만료',
       pickCarrier: 'LG',
@@ -1172,62 +1218,101 @@
       nc.style.setProperty('--pick-color', pick.color);
       nc.style.setProperty('--pick-bg', pick.bg);
 
-      // Core math
+      // Core math (MIT + optional USIM M+6m)
+      const uCnt = state.usimCount || 0;
+      const comboCode = COMBO_LABELS[uCnt] || 'MIT';
+      const uPlan = USIM_PLANS[state.pickCarrier];
+      const uCurM = parseMoney($('usimCurMonthly').value);
+      const uGiftPer = parseMoney($('usimGiftPer').value);
+      const uGiftTotal = uGiftPer * uCnt;
+      const uMonthDiffTotal = (uPlan.dc25 - uCurM) * uCnt;
+      const uSixDiff = uMonthDiffTotal * 6;
+
+      const totalGift = giftAmt + uGiftTotal;
       const monthDiff = bundle.monthly - curMonthly;
       const yearDiff = monthDiff * 12;
-      const netGain = giftAmt - yearDiff - curPenalty;
+      const totalDiff = yearDiff + uSixDiff;
+      const netGain = totalGift - totalDiff - curPenalty;
       const downDiff = pick.downMonthly - curMonthly;
+
+      $('pvTitle').textContent = uCnt > 0
+        ? `인+TV · 유심 이동(${uCnt}명) 비교 견적서`
+        : '인터넷 · TV 맞춤 비교 견적서';
 
       // Hero verdict
       const vd = $('pvVerdict');
       vd.classList.remove('is-loss', 'is-even');
       if (netGain > 0) {
-        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 1년 실질 혜택`;
-        $('pvVerdictMain').textContent = `1년 동안 약 ${fmt(netGain)} 이득이에요!`;
-        $('pvVerdictSub').textContent = `지원금 ${fmt(giftAmt)}에서 1년 요금 차액과 위약금을 모두 뺀 실제 남는 금액입니다.`;
+        $('pvVerdictKicker').textContent = uCnt > 0
+          ? `${comboCode} · ${pick.label} 변경 시 통합 실질 혜택`
+          : `${pick.label} 변경 시 · 1년 실질 혜택`;
+        $('pvVerdictMain').textContent = uCnt > 0
+          ? `총 약 ${fmt(netGain)} 실질 이득이에요!`
+          : `1년 동안 약 ${fmt(netGain)} 이득이에요!`;
+        $('pvVerdictSub').textContent = uCnt > 0
+          ? `총 지원금 ${fmt(totalGift)}(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)}) · 인+TV 12개월 & 유심 M+6개월 기준`
+          : `지원금 ${fmt(giftAmt)}에서 1년 요금 차액과 위약금을 모두 뺀 실제 남는 금액입니다.`;
       } else if (netGain === 0) {
         vd.classList.add('is-even');
-        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 손익 동일`;
-        $('pvVerdictMain').textContent = `1년 기준 기존 조건과 거의 같아요`;
-        $('pvVerdictSub').textContent = `1년 이후 최저 상품으로 낮추면 매월 절약 효과를 보실 수 있습니다.`;
+        $('pvVerdictKicker').textContent = `${comboCode} · ${pick.label} 변경 시 · 손익 동일`;
+        $('pvVerdictMain').textContent = `기준 기간 동안 기존 조건과 거의 같아요`;
+        $('pvVerdictSub').textContent = `유지 기간 이후 최저 상품으로 낮추면 매월 절약 효과를 보실 수 있습니다.`;
       } else {
         vd.classList.add('is-loss');
-        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 주의 필요`;
-        $('pvVerdictMain').textContent = `1년 기준 약 ${fmt(Math.abs(netGain))} 부담이 커요`;
-        $('pvVerdictSub').textContent = `위약금이나 요금 차액이 커서 약정 만료 시점에 변경하시는 걸 추천드립니다.`;
+        $('pvVerdictKicker').textContent = `${comboCode} · ${pick.label} 변경 시 · 주의 필요`;
+        $('pvVerdictMain').textContent = `약 ${fmt(Math.abs(netGain))} 부담이 커요`;
+        $('pvVerdictSub').textContent = `위약금이나 요금 차액이 커서 조건을 다시 확인하신 뒤 진행하시는 걸 추천드립니다.`;
       }
-      $('pvEqGift').textContent = `+${fmt(giftAmt)}`;
-      $('pvEqDiff').textContent = yearDiff === 0 ? '0원' : (yearDiff > 0 ? `-${fmt(yearDiff)}` : `+${fmt(Math.abs(yearDiff))}`);
+      $('pvEqGift').textContent = `+${fmt(totalGift)}`;
+      $('pvEqDiff').textContent = totalDiff === 0 ? '0원' : (totalDiff > 0 ? `-${fmt(totalDiff)}` : `+${fmt(Math.abs(totalDiff))}`);
       $('pvEqPen').textContent = curPenalty > 0 ? `-${fmt(curPenalty)}` : '0원';
       $('pvEqNet').textContent = fmtSigned(netGain);
 
       // Left / Right comparison cards
-      $('pvCurCarrier').textContent = state.curCarrier;
-      $('pvCurMonthly').textContent = `월 ${fmt(curMonthly)}`;
+      $('pvCurCarrier').textContent = uCnt > 0 ? `${state.curCarrier} (${comboCode})` : state.curCarrier;
+      $('pvCurMonthly').textContent = uCnt > 0
+        ? `월 ${fmt(curMonthly + uCurM * uCnt)}`
+        : `월 ${fmt(curMonthly)}`;
       $('pvCurPlan').textContent = curPlan;
       $('pvCurContract').textContent = state.curContract;
       $('pvCurYear').textContent = fmt(curMonthly * 12);
+      $('pvCurUsimRow').style.display = uCnt > 0 ? 'grid' : 'none';
+      $('pvCurUsimKey').textContent = `기존 휴대폰 (${uCnt}명)`;
+      $('pvCurUsim').textContent = `월 ${fmt(uCurM * uCnt)} (1인 ${fmt(uCurM)})`;
       $('pvCurPen').textContent = fmt(curPenalty);
 
-      $('pvNewCarrier').textContent = pick.label;
-      $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
+      $('pvNewCarrier').textContent = uCnt > 0 ? `${pick.label} (${comboCode})` : pick.label;
+      $('pvNewMonthly').textContent = uCnt > 0
+        ? `월 ${fmt(bundle.monthly + uPlan.dc25 * uCnt)}`
+        : `월 ${fmt(bundle.monthly)}`;
       $('pvNewInet').textContent = state.speed === '500M' ? pick.inet500 : pick.inet;
       $('pvNewTv').textContent = pick.tv;
       $('pvNewSmartRow').style.display = (pick.smartHome && state.smartHome) ? 'grid' : 'none';
       $('pvNewSmart').textContent = (pick.smartHome && state.smartHome) ? pick.smartHome : '';
       $('pvNewBundle').textContent = bundle.name;
+      $('pvNewUsimRow').style.display = uCnt > 0 ? 'grid' : 'none';
+      $('pvNewUsimKey').textContent = `유심 이동 (${uCnt}명)`;
+      $('pvNewUsim').textContent = `${uPlan.name} 선약25% 월 ${fmt(uPlan.dc25 * uCnt)}`;
       const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
       const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
-      $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
+      $('pvNewGift').textContent = uCnt > 0
+        ? `${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})`
+        : `${fmt(giftAmt)} (${giftDesc})`;
       $('pvNewInstall').textContent = instText;
       $('pvNewDown').textContent = pick.downPlan;
 
       // Timeline
       const startDot = formatDot(qDate);
       const endDot = addYearStr(qDate);
-      $('pvTl1Desc').textContent = `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 · 기존 인터넷은 반드시 새 인터넷 설치 완료 후 해지해 주세요!`;
-      $('pvTl2Desc').textContent = `${startDot} ~ ${endDot} 동안 월 ${fmt(bundle.monthly)} 기준으로 유지합니다.`;
-      $('pvTl3Desc').textContent = `${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`;
+      $('pvTl1Desc').textContent = uCnt > 0
+        ? `개통 후 총 ${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)}) 지급 · 기존 인터넷은 새 설치 완료 후 해지!`
+        : `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 · 기존 인터넷은 반드시 새 인터넷 설치 완료 후 해지해 주세요!`;
+      $('pvTl2Desc').textContent = uCnt > 0
+        ? `인+TV는 1년(${startDot}~${endDot}) 월 ${fmt(bundle.monthly)} · 유심(${uCnt}명)은 M+6개월 유지 (이후 번호이동·해지·기기변경 가능)`
+        : `${startDot} ~ ${endDot} 동안 월 ${fmt(bundle.monthly)} 기준으로 유지합니다.`;
+      $('pvTl3Desc').textContent = uCnt > 0
+        ? `유심 M+6개월 후 자유 변경 · 인+TV는 ${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`
+        : `${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`;
 
       // Memo
       $('pvMemoBox').style.display = memo ? 'block' : 'none';
@@ -1322,7 +1407,24 @@
       });
     });
 
-    ['curMonthly', 'curPenalty'].forEach(id => {
+    document.querySelectorAll('#usimCountSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#usimCountSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.usimCount = Number(btn.dataset.uc) || 0;
+        $('usimGroup').style.display = state.usimCount > 0 ? 'block' : 'none';
+        render();
+      });
+    });
+
+    document.querySelectorAll('.chip[data-ucur]').forEach(ch => {
+      ch.addEventListener('click', () => { $('usimCurMonthly').value = fmtComma(ch.dataset.ucur); render(); });
+    });
+    document.querySelectorAll('.chip[data-ugift]').forEach(ch => {
+      ch.addEventListener('click', () => { $('usimGiftPer').value = fmtComma(ch.dataset.ugift); render(); });
+    });
+
+    ['curMonthly', 'curPenalty', 'usimCurMonthly', 'usimGiftPer'].forEach(id => {
       $(id).addEventListener('input', e => {
         const raw = e.target.value.replace(/[^\d]/g, '');
         e.target.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
@@ -1345,20 +1447,29 @@
       const curM = parseMoney($('curMonthly').value);
       const pen = parseMoney($('curPenalty').value);
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
-      const net = gift - ((b.monthly - curM) * 12) - pen;
+      const uCnt = state.usimCount || 0;
+      const comboCode = COMBO_LABELS[uCnt] || 'MIT';
+      const uPlan = USIM_PLANS[state.pickCarrier];
+      const uCurM = parseMoney($('usimCurMonthly').value);
+      const uGiftPer = parseMoney($('usimGiftPer').value);
+      const uGiftTotal = uGiftPer * uCnt;
+      const totalGift = gift + uGiftTotal;
+      const totalDiff = ((b.monthly - curM) * 12) + ((uPlan.dc25 - uCurM) * uCnt * 6);
+      const net = totalGift - totalDiff - pen;
       const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
       const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
       const text = [
-        `[인터넷+TV 비교 견적 안내]`,
-        `• 기존: ${state.curCarrier} / 월 ${fmt(curM)}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
-        `• 변경: ${pick.label} (${b.name}) / 월 ${fmt(b.monthly)}`,
-        `• 지원금: ${fmt(gift)} (${$('giftDesc').value.trim() || '현금 지원'})`,
+        uCnt > 0 ? `[${comboCode} 인+TV·유심 이동(${uCnt}명) 비교 견적 안내]` : `[인터넷+TV 비교 견적 안내]`,
+        `• 기존: ${state.curCarrier} / 인+TV 월 ${fmt(curM)}${uCnt > 0 ? ` + 휴대폰(${uCnt}명) 월 ${fmt(uCurM * uCnt)}` : ''}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
+        `• 변경: ${pick.label} (${b.name}) / 인+TV 월 ${fmt(b.monthly)}${uCnt > 0 ? ` + 유심 ${uPlan.name} 선약25%(${uCnt}명) 월 ${fmt(uPlan.dc25 * uCnt)}` : ''}`,
+        `• 총 지원금: ${fmt(totalGift)}${uCnt > 0 ? ` (인+TV ${fmt(gift)} + 유심 ${fmt(uGiftTotal)})` : ` (${$('giftDesc').value.trim() || '현금 지원'})`}`,
         `• 첫 달 설치비(1회 별도 청구): ${instText}`,
-        `• 1년 실질 이득: ${fmtSigned(net)}`,
-        `• 1년 이후 최저 변경: ${pick.downPlan}`,
+        `• 실질 이득: ${fmtSigned(net)}${uCnt > 0 ? ' (인+TV 12개월 / 유심 M+6개월 유지)' : ''}`,
+        `• 1년 이후 최저 변경(인+TV): ${pick.downPlan}`,
+        uCnt > 0 ? `• 유심 이동: M+6개월 유지 후 통신사 이동·해지·기기변경 가능` : null,
         ``,
         `※ 본 안내는 작성일 기준 참고용이며, 설치 가능 속도와 결합 조건에 따라 일부 변동될 수 있습니다.`,
-      ].join('\n');
+      ].filter(v => v !== null).join('\n');
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
