@@ -760,6 +760,12 @@
           <div class="field">
             <label for="giftAmt">총 지원금 (원)</label>
             <input type="number" id="giftAmt" value="800000" step="10000" min="0" />
+            <div class="chips">
+              <button type="button" class="chip" data-gift="800000">80만</button>
+              <button type="button" class="chip" data-gift="650000">65만</button>
+              <button type="button" class="chip" data-gift="600000">60만</button>
+              <button type="button" class="chip" data-gift="450000">45만</button>
+            </div>
           </div>
           <div class="field">
             <label for="giftDesc">지원금 구성</label>
@@ -1177,7 +1183,7 @@
       // Timeline
       const startDot = formatDot(qDate);
       const endDot = addYearStr(qDate);
-      $('pvTl1Desc').textContent = `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 기준을 안내해 드립니다.`;
+      $('pvTl1Desc').textContent = `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 · 기존 인터넷은 반드시 새 인터넷 설치 완료 후 해지해 주세요!`;
       $('pvTl2Desc').textContent = `${startDot} ~ ${endDot} 동안 월 ${fmt(bundle.monthly)} 기준으로 유지합니다.`;
       $('pvTl3Desc').textContent = `${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`;
 
@@ -1259,6 +1265,19 @@
     });
     document.querySelectorAll('.chip[data-pen]').forEach(ch => {
       ch.addEventListener('click', () => { $('curPenalty').value = fmtComma(ch.dataset.pen); render(); });
+    });
+    document.querySelectorAll('.chip[data-gift]').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const amt = Number(ch.dataset.gift) || 0;
+        $('giftAmt').value = amt;
+        if (state.pickCarrier === 'SK') {
+          const cash = Math.max(0, amt - 200000);
+          $('giftDesc').value = `신세계 20만 + 현금 ${Math.round(cash / 10000)}만`;
+        } else {
+          $('giftDesc').value = ITV[state.pickCarrier].supportDescDefault;
+        }
+        render();
+      });
     });
 
     ['curMonthly', 'curPenalty'].forEach(id => {
