@@ -6,15 +6,20 @@
   <title>인터넷 · TV 맞춤 비교 견적서</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --panel: #ffffff;
+      --bg: #0c0e13;
+      --panel: #12151c;
+      --panel-card: #181c26;
+      --panel-line: #262c3a;
+      --panel-ink: #f1f5f9;
+      --panel-muted: #94a3b8;
       --line: #e2e8f0;
       --ink: #0f172a;
       --muted: #64748b;
       --soft: #f8fafc;
       --brand: #2563eb;
+      --brand-glow: #3b82f6;
       --brand-soft: #eff6ff;
-      --brand-dark: #1e3a8a;
+      --brand-dark: #1d4ed8;
       --skt: #e11d48;
       --kt: #2563eb;
       --lg: #9333ea;
@@ -29,7 +34,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at 72% 18%, #162036 0%, #0c0e13 56%);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
       font-variant-numeric: tabular-nums;
@@ -43,15 +48,17 @@
       gap: 0;
     }
 
-    /* Left control panel */
+    /* Left control panel — harmonious obsidian & electric blue */
     .sidebar {
       background: var(--panel);
-      border-right: 1px solid var(--line);
+      border-right: 1px solid var(--panel-line);
+      color: var(--panel-ink);
       padding: 12px 14px 16px;
       overflow-y: auto;
       max-height: 100vh;
       position: sticky;
       top: 0;
+      color-scheme: dark;
     }
     .sb-title {
       display: flex;
@@ -64,27 +71,29 @@
       font-weight: 900;
       margin: 0;
       letter-spacing: -0.02em;
+      color: #fff;
     }
     .sb-badge {
       font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--brand-soft);
-      color: var(--brand);
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
     }
 
     .group {
-      border: 1px solid var(--line);
+      border: 1px solid var(--panel-line);
       border-radius: 11px;
       padding: 9px 11px;
       margin-bottom: 8px;
-      background: #fff;
+      background: var(--panel-card);
     }
     .group-title {
       font-size: 11.5px;
       font-weight: 900;
-      color: var(--ink);
+      color: #e2e8f0;
       margin: 0 0 6px;
       display: flex;
       align-items: center;
@@ -96,7 +105,7 @@
       display: block;
       font-size: 10.5px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--panel-muted);
       margin-bottom: 2px;
     }
     .row-2 {
@@ -107,19 +116,23 @@
     input[type="text"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
       min-width: 0;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #303849;
       border-radius: 8px;
       padding: 6px 9px;
       font-family: inherit;
       font-size: 12.2px;
       font-weight: 600;
-      color: var(--ink);
-      background: #fff;
+      color: #f8fafc;
+      background: #0f131a;
       outline: none;
     }
+    select option {
+      background: #12151c;
+      color: #f8fafc;
+    }
     input:focus, select:focus, textarea:focus {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
+      border-color: var(--brand-glow);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
     }
     textarea { resize: none; min-height: 36px; height: 36px; line-height: 1.35; }
 
@@ -131,9 +144,9 @@
     .seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
     .seg button {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--ink);
+      border: 1px solid #303849;
+      background: #0f131a;
+      color: #cbd5e1;
       border-radius: 8px;
       padding: 5.5px 4px;
       font-family: inherit;
@@ -144,16 +157,17 @@
       -webkit-user-select: none;
       transition: all .14s ease;
     }
-    .seg button:hover { background: var(--soft); }
+    .seg button:hover { background: #1e2533; color: #fff; }
     .seg button.active {
-      background: var(--brand);
-      border-color: var(--brand);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: #3b82f6;
       color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
     }
-    .seg button.active.c-sk { background: var(--skt); border-color: var(--skt); }
-    .seg button.active.c-kt { background: var(--kt); border-color: var(--kt); }
-    .seg button.active.c-lg { background: var(--lg); border-color: var(--lg); }
-    .seg button.active.c-etc { background: #334155; border-color: #334155; }
+    .seg button.active.c-sk { background: var(--skt); border-color: #fb7185; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35); }
+    .seg button.active.c-kt { background: var(--kt); border-color: #60a5fa; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); }
+    .seg button.active.c-lg { background: var(--lg); border-color: #c084fc; box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35); }
+    .seg button.active.c-etc { background: #475569; border-color: #64748b; box-shadow: none; }
 
     .chips {
       display: flex;
@@ -162,17 +176,18 @@
       margin-top: 4px;
     }
     .chip {
-      border: 1px solid #e2e8f0;
-      background: var(--soft);
-      color: #334155;
+      border: 1px solid #303849;
+      background: #121620;
+      color: #cbd5e1;
       border-radius: 999px;
       padding: 2.5px 7px;
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all .12s ease;
     }
-    .chip:hover { border-color: var(--brand); color: var(--brand); }
+    .chip:hover { border-color: #60a5fa; color: #93c5fd; background: rgba(37, 99, 235, 0.14); }
 
     .actions {
       display: grid;
@@ -199,15 +214,16 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
-      background: var(--brand);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
       color: #fff;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 28%, transparent);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42);
     }
     .btn-secondary {
-      background: #0f172a;
-      color: #fff;
-      font-size: 13px;
-      padding: 10px 14px;
+      background: #1e2433;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      font-size: 12.5px;
+      padding: 9px 10px;
     }
 
     /* Right preview area */
@@ -219,13 +235,13 @@
       overflow-x: auto;
     }
 
-    /* A4 Sheet: 210mm x 297mm proportion */
+    /* A4 Sheet: crisp white paper with obsidian & electric-blue accent */
     .sheet {
       width: 210mm;
       min-height: 297mm;
       background: #fff;
-      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.14);
-      border-radius: 6px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -233,7 +249,7 @@
     }
     .sheet-bar {
       height: 8px;
-      background: var(--brand);
+      background: linear-gradient(90deg, #0b0d11 0%, #1d4ed8 46%, #3b82f6 100%);
     }
     .sheet-body {
       padding: 18mm 16mm 14mm;
