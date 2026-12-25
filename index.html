@@ -833,6 +833,7 @@
                   <div class="c-row" id="pvNewSmartRow" style="display:none;"><span class="k">스마트홈</span><span class="v" id="pvNewSmart">-</span></div>
                   <div class="c-row"><span class="k">결합 기준</span><span class="v" id="pvNewBundle">-</span></div>
                   <div class="c-row"><span class="k">총 지원금</span><span class="v" id="pvNewGift">-</span></div>
+                  <div class="c-row"><span class="k">첫 달 설치비</span><span class="v" id="pvNewInstall">-</span></div>
                   <div class="c-row"><span class="k">1년 후 최저</span><span class="v" id="pvNewDown">-</span></div>
                 </div>
               </div>
@@ -938,6 +939,8 @@
         ],
         downMonthly: 31900,
         downPlan: '광랜 100M + B tv 이코노미 (월 31,900원)',
+        installWeekday: 56100,
+        installWeekend: 70125,
       },
       KT: {
         key: 'KT', label: 'KT', dot: 'kt', color: '#2563eb', bg: '#eff6ff',
@@ -956,6 +959,8 @@
         ],
         downMonthly: 38500,
         downPlan: '슬림 100M + 지니TV 베이직 (월 38,500원)',
+        installWeekday: 56200,
+        installWeekend: 71250,
       },
       LG: {
         key: 'LG', label: 'LG U+', dot: 'lg', color: '#9333ea', bg: '#faf5ff',
@@ -983,6 +988,9 @@
         ],
         downMonthly: 34100,
         downPlan: '광랜안심 100M + 실속형 (월 34,100원)',
+        installWeekday: 56100,
+        installWeekend: 70125,
+        installShAddon: 33000,
       },
     };
 
@@ -1138,7 +1146,10 @@
       $('pvNewSmartRow').style.display = (pick.smartHome && state.smartHome) ? 'grid' : 'none';
       $('pvNewSmart').textContent = (pick.smartHome && state.smartHome) ? pick.smartHome : '';
       $('pvNewBundle').textContent = bundle.name;
+      const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
+      const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
       $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
+      $('pvNewInstall').textContent = instText;
       $('pvNewDown').textContent = pick.downPlan;
 
       // Timeline
@@ -1235,11 +1246,14 @@
       const pen = Math.max(0, Number($('curPenalty').value) || 0);
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
       const net = gift - ((b.monthly - curM) * 12) - pen;
+      const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
+      const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
       const text = [
         `[인터넷+TV 비교 견적 안내]`,
         `• 기존: ${state.curCarrier} / 월 ${fmt(curM)}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
         `• 변경: ${pick.label} (${b.name}) / 월 ${fmt(b.monthly)}`,
         `• 지원금: ${fmt(gift)} (${$('giftDesc').value.trim() || '현금 지원'})`,
+        `• 첫 달 설치비(1회 별도 청구): ${instText}`,
         `• 1년 실질 이득: ${fmtSigned(net)}`,
         `• 1년 이후 최저 변경: ${pick.downPlan}`,
         ``,
