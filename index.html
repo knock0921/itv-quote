@@ -231,11 +231,11 @@
       background: var(--brand);
     }
     .sheet-body {
-      padding: 13mm 14mm 11mm;
+      padding: 15mm 15mm 13mm;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 18px;
     }
 
     /* Header */
@@ -823,24 +823,6 @@
             </div>
           </section>
 
-          <!-- 3-carrier table -->
-          <section>
-            <h3 class="sec-title">통신 3사 비교 요약표 <span class="sub">현재 월 요금 · 위약금 동일 반영</span></h3>
-            <table class="comp-table">
-              <thead>
-                <tr>
-                  <th>통신사</th>
-                  <th>1년 유지 월 요금</th>
-                  <th>월 차액</th>
-                  <th>총 지원금</th>
-                  <th>1년 실질 이득</th>
-                  <th>1년 후 최저 변경</th>
-                </tr>
-              </thead>
-              <tbody id="pvTableBody"></tbody>
-            </table>
-          </section>
-
           <!-- Customer reassurance timeline -->
           <section>
             <h3 class="sec-title">고객 안심 진행 타임라인 <span class="sub">설치일부터 1년 이후까지 한눈에</span></h3>
@@ -1090,30 +1072,6 @@
       $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
       $('pvNewDown').textContent = pick.downPlan;
 
-      // 3-carrier table
-      const rows = ['SK', 'KT', 'LG'].map(k => {
-        const c = ITV[k];
-        const b = k === state.pickCarrier ? bundle : c.bundles[0];
-        const g = k === state.pickCarrier ? giftAmt : c.supportDefault;
-        const mDiff = b.monthly - curMonthly;
-        const gain = g - (mDiff * 12) - curPenalty;
-        return { k, c, b, g, mDiff, gain };
-      });
-      const maxGain = Math.max(...rows.map(r => r.gain));
-
-      $('pvTableBody').innerHTML = rows.map(r => {
-        const isPick = r.k === state.pickCarrier;
-        const isBest = r.gain === maxGain;
-        return `<tr class="${isPick ? 'is-pick' : ''}" style="${isPick ? `--pick-bg:${r.c.bg}` : ''}">
-          <td><span class="c-cell"><span class="dot ${r.c.dot}"></span><span>${r.c.label}</span>${isBest ? '<span class="best-chip">최대</span>' : ''}</span></td>
-          <td>월 ${fmt(r.b.monthly)}</td>
-          <td style="color:${r.mDiff > 0 ? '#dc2626' : (r.mDiff < 0 ? '#059669' : '#334155')};">${r.mDiff === 0 ? '동일' : (r.mDiff > 0 ? '+' : '-') + fmt(Math.abs(r.mDiff))}</td>
-          <td>${fmt(r.g)}</td>
-          <td style="color:${r.gain >= 0 ? '#059669' : '#dc2626'};font-weight:900;">${fmtSigned(r.gain)}</td>
-          <td>월 ${fmt(r.c.downMonthly)}</td>
-        </tr>`;
-      }).join('');
-
       // Timeline
       const startDot = formatDot(qDate);
       const endDot = addYearStr(qDate);
@@ -1129,15 +1087,6 @@
     // Bind events
     $('quoteDate').value = todayISO();
     syncBundleOptions();
-
-    document.querySelectorAll('#storeSeg button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#storeSeg button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.store = btn.dataset.store;
-        render();
-      });
-    });
 
     document.querySelectorAll('#curCarrierSeg button').forEach(btn => {
       btn.addEventListener('click', () => {
