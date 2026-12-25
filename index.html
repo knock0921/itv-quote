@@ -1130,7 +1130,7 @@
         inet500: '기가라이트인터넷+WiFi (Giga WiFi)',
         tv: 'B tv max (Smart3)',
         supportDefault: 800000,
-        supportDescDefault: '신세계 37만 + 현금 43만',
+        supportDescDefault: '신세계 20만 + 현금 60만',
         bundles: [
           { name: '요즘가족결합 기준', monthly: 52800 },
         ],
@@ -1231,8 +1231,9 @@
       const amt = Math.max(0, info.supportDefault - cut500 - cutSh);
       $('giftAmt').value = amt;
       if (state.pickCarrier === 'SK') {
-        const cash = Math.max(0, amt - 370000);
-        $('giftDesc').value = `신세계 37만 + 현금 ${Math.round(cash / 10000)}만`;
+        const voucher = state.comboCode === 'UIT' ? 370000 : 200000;
+        const cash = Math.max(0, amt - voucher);
+        $('giftDesc').value = `신세계 ${Math.round(voucher / 10000)}만 + 현금 ${Math.round(cash / 10000)}만`;
       } else {
         $('giftDesc').value = info.supportDescDefault;
       }
@@ -1514,8 +1515,9 @@
         const amt = Number(ch.dataset.gift) || 0;
         $('giftAmt').value = amt;
         if (state.pickCarrier === 'SK') {
-          const cash = Math.max(0, amt - 370000);
-          $('giftDesc').value = `신세계 37만 + 현금 ${Math.round(cash / 10000)}만`;
+          const voucher = state.comboCode === 'UIT' ? 370000 : 200000;
+          const cash = Math.max(0, amt - voucher);
+          $('giftDesc').value = `신세계 ${Math.round(voucher / 10000)}만 + 현금 ${Math.round(cash / 10000)}만`;
         } else {
           $('giftDesc').value = ITV[state.pickCarrier].supportDescDefault;
         }
@@ -1533,6 +1535,12 @@
         $('usimGiftField').style.display = state.comboCode === 'UIT' ? 'none' : 'block';
         if (state.comboCode !== 'UIT' && state.usimCount > 0 && parseMoney($('usimGiftPer').value) === 0) {
           $('usimGiftPer').value = '300,000';
+        }
+        if (state.pickCarrier === 'SK') {
+          const amt = Math.max(0, Number($('giftAmt').value) || 0);
+          const voucher = state.comboCode === 'UIT' ? 370000 : 200000;
+          const cash = Math.max(0, amt - voucher);
+          $('giftDesc').value = `신세계 ${Math.round(voucher / 10000)}만 + 현금 ${Math.round(cash / 10000)}만`;
         }
         render();
       });
