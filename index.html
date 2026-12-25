@@ -1122,6 +1122,7 @@
             • <strong>1기가 미가용 및 500M 가입 시</strong>: 지원금 <strong>15만 원 축소</strong><br />
             • <strong>LG 스마트홈(우리집 지킴이 Easy2+) 미가입 시</strong>: 지원금 <strong>20만 원 축소</strong><br />
             • <strong>첫 달 설치비 (1회 청구)</strong>: <span id="pvNoteInstall">-</span><br />
+            • <strong>인터넷·TV 지원금 지급일</strong>: 설치일 기준 <strong>2주 뒤 화요일 또는 금요일</strong><span id="pvNotePayUsimWrap" style="display:none;"><br />• <strong>유심 지원금 지급일</strong>: 개통일 기준 <strong>2주 뒤 화요일 또는 금요일</strong></span><br />
             • <strong>인터넷·TV 유지 기간 (M+12개월)</strong>: 이내 해지·하향·일시정지 시 사은품 환수가 발생할 수 있습니다. (1년 이후 변경 가능)
             <span id="pvNoteUsimWrap" style="display:none;"><br />• <strong>유심 이동 유지 기간 (M+6개월)</strong>: M+6개월 유지 후 통신사 이동·해지·기기변경이 가능합니다.</span>
           </section>
@@ -1457,6 +1458,7 @@
       $('pvSpotAmt').textContent = fmt(totalGift);
       $('pvSpotSub').textContent = `(${uBreakdown})`;
       $('pvNoteInstall').textContent = instText;
+      $('pvNotePayUsimWrap').style.display = (uCnt > 0 && uGiftTotal > 0) ? 'inline' : 'none';
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       const sbEl = document.querySelector('.sidebar');
       if (sbEl) sbEl.classList.toggle('is-mit', uCnt === 0);
@@ -1475,8 +1477,8 @@
       const dpPrice = dpMatch ? dpMatch[2].trim() : '';
       const dpLine = dpPrice ? `${dpPrice} · <strong>${downDiffText}</strong>` : `현재 대비 <strong>${downDiffText}</strong>`;
       $('pvTl1Desc').innerHTML = (uCnt > 0 && uGiftTotal > 0)
-        ? `개통 후 총 <strong>${fmt(totalGift)}</strong> 지급<br>(${uBreakdown})`
-        : `개통 후 <strong>${fmt(totalGift)}</strong> 지급<br>(${giftDesc})`;
+        ? `총 <strong>${fmt(totalGift)}</strong> 지급<br>인+TV: 설치일 2주 뒤 화·금<br>유심: 개통일 2주 뒤 화·금`
+        : `총 <strong>${fmt(totalGift)}</strong> 지급<br>(${giftDesc})<br>설치일 2주 뒤 화·금 지급`;
       $('pvTl2Desc').innerHTML = uCnt > 0
         ? `인+TV: 1년 <strong>월 ${fmt(bundle.monthly)}</strong><br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
         : `${startDot} ~ ${endDot}<br><strong>월 ${fmt(bundle.monthly)}</strong> 기준 유지<br>(M+12개월 약정 유지)`;
@@ -1678,6 +1680,7 @@
         `• 기존: ${state.curCarrier} / 인+TV 월 ${fmt(curM)}${uCnt > 0 ? ` + 휴대폰(${uCnt}명) 월 ${fmt(uCurM * uCnt)}` : ''}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
         `• 변경: ${pick.label} (${b.name}) / 인+TV 월 ${fmt(b.monthly)}${uCnt > 0 ? ` + 유심 ${uPlan.name} 선약25%(${uCnt}명) 월 ${fmt(uPlan.dc25 * uCnt)}` : ''}`,
         `• 총 지원금: ${fmt(totalGift)}${(uCnt > 0 && uGiftTotal > 0) ? ` (인+TV ${fmt(gift)} + 유심 ${fmt(uGiftTotal)})` : ` (${$('giftDesc').value.trim() || '현금 지원'})`}`,
+        `• 지원금 지급일: 인+TV 설치일 기준 2주 뒤 화·금${(uCnt > 0 && uGiftTotal > 0) ? ' / 유심 개통일 기준 2주 뒤 화·금' : ''}`,
         `• 첫 달 설치비(1회 별도 청구): ${instText}`,
         `• 실질 이득: ${fmtSigned(net)}${uCnt > 0 ? ' (인+TV 12개월 / 유심 M+6개월 유지)' : ''}`,
         `• 1년 이후 최저 변경(인+TV): ${(pick.smartHome && state.smartHome && pick.downPlanSh) ? pick.downPlanSh : pick.downPlan}`,
