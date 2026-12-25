@@ -724,7 +724,7 @@
               <button type="button" class="chip" data-ucur="85000">8.5만</button>
             </div>
           </div>
-          <div class="field">
+          <div class="field" id="usimGiftField">
             <label for="usimGiftPer">유심 지원금 (1인당)</label>
             <input type="text" id="usimGiftPer" inputmode="numeric" value="300,000" />
             <div class="chips">
@@ -1037,7 +1037,7 @@
         inet500: '기가라이트인터넷+WiFi (Giga WiFi)',
         tv: 'B tv max (Smart3)',
         supportDefault: 800000,
-        supportDescDefault: '신세계 20만 + 현금 60만',
+        supportDescDefault: '신세계 37만 + 현금 43만',
         bundles: [
           { name: '요즘가족결합 기준', monthly: 52800 },
         ],
@@ -1138,8 +1138,8 @@
       const amt = Math.max(0, info.supportDefault - cut500 - cutSh);
       $('giftAmt').value = amt;
       if (state.pickCarrier === 'SK') {
-        const cash = Math.max(0, amt - 200000);
-        $('giftDesc').value = `신세계 20만 + 현금 ${Math.round(cash / 10000)}만`;
+        const cash = Math.max(0, amt - 370000);
+        $('giftDesc').value = `신세계 37만 + 현금 ${Math.round(cash / 10000)}만`;
       } else {
         $('giftDesc').value = info.supportDescDefault;
       }
@@ -1226,9 +1226,10 @@
       // Core math (MIT / UIT / MUIT+ optional USIM M+6m)
       const uCnt = state.usimCount || 0;
       const comboCode = state.comboCode || COMBO_LABELS[uCnt] || 'MIT';
+      const isUIT = comboCode === 'UIT';
       const uPlan = USIM_PLANS[state.pickCarrier];
       const uCurM = parseMoney($('usimCurMonthly').value);
-      const uGiftPer = parseMoney($('usimGiftPer').value);
+      const uGiftPer = isUIT ? 0 : parseMoney($('usimGiftPer').value);
       const uGiftTotal = uGiftPer * uCnt;
       const uMonthDiffTotal = (uPlan.dc25 - uCurM) * uCnt;
       const uSixDiff = uMonthDiffTotal * 6;
@@ -1300,9 +1301,9 @@
       $('pvNewUsim').textContent = `${uPlan.name} 선약25% 월 ${fmt(uPlan.dc25 * uCnt)}`;
       const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
       const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
-      $('pvNewGift').textContent = uCnt > 0
+      $('pvNewGift').textContent = (uCnt > 0 && uGiftTotal > 0)
         ? `${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})`
-        : `${fmt(giftAmt)} (${giftDesc})`;
+        : `${fmt(totalGift)} (${giftDesc})`;
       $('pvNoteInstall').textContent = instText;
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       $('pvNewDown').textContent = pick.downPlan;
@@ -1313,9 +1314,9 @@
       const downDiffText = downDiff === 0
         ? '동일'
         : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`);
-      $('pvTl1Desc').innerHTML = uCnt > 0
+      $('pvTl1Desc').innerHTML = (uCnt > 0 && uGiftTotal > 0)
         ? `개통 후 총 ${fmt(totalGift)} 지급<br>(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})<br>기존 인터넷은 새 설치 후 해지!`
-        : `개통 후 ${fmt(giftAmt)} (${giftDesc}) 지급<br>기존 인터넷은 새 설치 후 해지!`;
+        : `개통 후 ${fmt(totalGift)} (${giftDesc}) 지급<br>기존 인터넷은 새 설치 후 해지!`;
       $('pvTl2Desc').innerHTML = uCnt > 0
         ? `인+TV: 1년 월 ${fmt(bundle.monthly)}<br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
         : `${startDot} ~ ${endDot}<br>월 ${fmt(bundle.monthly)} 기준 유지`;
@@ -1407,8 +1408,8 @@
         const amt = Number(ch.dataset.gift) || 0;
         $('giftAmt').value = amt;
         if (state.pickCarrier === 'SK') {
-          const cash = Math.max(0, amt - 200000);
-          $('giftDesc').value = `신세계 20만 + 현금 ${Math.round(cash / 10000)}만`;
+          const cash = Math.max(0, amt - 370000);
+          $('giftDesc').value = `신세계 37만 + 현금 ${Math.round(cash / 10000)}만`;
         } else {
           $('giftDesc').value = ITV[state.pickCarrier].supportDescDefault;
         }
@@ -1423,6 +1424,10 @@
         state.usimCount = Number(btn.dataset.uc) || 0;
         state.comboCode = btn.dataset.code || COMBO_LABELS[state.usimCount] || 'MIT';
         $('usimGroup').style.display = state.usimCount > 0 ? 'block' : 'none';
+        $('usimGiftField').style.display = state.comboCode === 'UIT' ? 'none' : 'block';
+        if (state.comboCode !== 'UIT' && state.usimCount > 0 && parseMoney($('usimGiftPer').value) === 0) {
+          $('usimGiftPer').value = '300,000';
+        }
         render();
       });
     });
@@ -1459,9 +1464,10 @@
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
       const uCnt = state.usimCount || 0;
       const comboCode = state.comboCode || COMBO_LABELS[uCnt] || 'MIT';
+      const isUIT = comboCode === 'UIT';
       const uPlan = USIM_PLANS[state.pickCarrier];
       const uCurM = parseMoney($('usimCurMonthly').value);
-      const uGiftPer = parseMoney($('usimGiftPer').value);
+      const uGiftPer = isUIT ? 0 : parseMoney($('usimGiftPer').value);
       const uGiftTotal = uGiftPer * uCnt;
       const totalGift = gift + uGiftTotal;
       const totalDiff = ((b.monthly - curM) * 12) + ((uPlan.dc25 - uCurM) * uCnt * 6);
@@ -1472,7 +1478,7 @@
         uCnt > 0 ? `[${comboCode} 인+TV·유심 이동(${uCnt}명) 비교 견적 안내]` : `[인터넷+TV 비교 견적 안내]`,
         `• 기존: ${state.curCarrier} / 인+TV 월 ${fmt(curM)}${uCnt > 0 ? ` + 휴대폰(${uCnt}명) 월 ${fmt(uCurM * uCnt)}` : ''}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
         `• 변경: ${pick.label} (${b.name}) / 인+TV 월 ${fmt(b.monthly)}${uCnt > 0 ? ` + 유심 ${uPlan.name} 선약25%(${uCnt}명) 월 ${fmt(uPlan.dc25 * uCnt)}` : ''}`,
-        `• 총 지원금: ${fmt(totalGift)}${uCnt > 0 ? ` (인+TV ${fmt(gift)} + 유심 ${fmt(uGiftTotal)})` : ` (${$('giftDesc').value.trim() || '현금 지원'})`}`,
+        `• 총 지원금: ${fmt(totalGift)}${(uCnt > 0 && uGiftTotal > 0) ? ` (인+TV ${fmt(gift)} + 유심 ${fmt(uGiftTotal)})` : ` (${$('giftDesc').value.trim() || '현금 지원'})`}`,
         `• 첫 달 설치비(1회 별도 청구): ${instText}`,
         `• 실질 이득: ${fmtSigned(net)}${uCnt > 0 ? ' (인+TV 12개월 / 유심 M+6개월 유지)' : ''}`,
         `• 1년 이후 최저 변경(인+TV): ${pick.downPlan}`,
