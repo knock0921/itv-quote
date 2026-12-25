@@ -917,11 +917,15 @@
       SK: {
         key: 'SK', label: 'SK', dot: 'sk', color: '#e11d48', bg: '#fff1f2',
         inet: '기가인터넷+WiFi (Giga WiFi)',
+        inet500: '기가라이트인터넷+WiFi (Giga WiFi)',
         tv: 'B tv max (Smart3)',
         supportDefault: 800000,
         supportDescDefault: '신세계 20만 + 현금 60만',
         bundles: [
           { name: '요즘가족결합 기준', monthly: 52800 },
+        ],
+        bundles500: [
+          { name: '요즘가족결합 기준', monthly: 49500 },
         ],
         downMonthly: 31900,
         downPlan: '광랜 100M + B tv 이코노미 (월 31,900원)',
@@ -929,6 +933,7 @@
       KT: {
         key: 'KT', label: 'KT', dot: 'kt', color: '#2563eb', bg: '#eff6ff',
         inet: '에센스 와이파이 (기가 홈 ax)',
+        inet500: '인터넷 베이직 와이파이 (기가 와이파이 홈 ax)',
         tv: '지니TV 모든G (기가지니4)',
         supportDefault: 800000,
         supportDescDefault: '전액 현금 지급',
@@ -936,12 +941,16 @@
           { name: '프리미엄 가족 결합 기준', monthly: 53900 },
           { name: '프리미엄 싱글 결합 기준', monthly: 59400 },
         ],
+        bundles500: [
+          { name: '총액 결합 / 프리미엄 가족 결합 기준', monthly: 49500 },
+        ],
         downMonthly: 38500,
         downPlan: '슬림 100M + 지니TV 베이직 (월 38,500원)',
       },
       LG: {
         key: 'LG', label: 'LG U+', dot: 'lg', color: '#9333ea', bg: '#faf5ff',
         inet: '와이파이기본 기가 안심 (기가 WiFi6)',
+        inet500: '와이파이기본 기가 Slim안심 (기가 WiFi6)',
         tv: '기본형 방송패스 (4K UHD4)',
         smartHome: '우리집 지킴이 Easy2+',
         supportDefault: 800000,
@@ -949,6 +958,10 @@
         bundles: [
           { name: '참쉬운 결합 기준', monthly: 50600 },
           { name: '투게더 결합 기준', monthly: 52800 },
+        ],
+        bundles500: [
+          { name: '투게더 결합 기준', monthly: 49500 },
+          { name: '참 쉬운 가족 결합 기준', monthly: 50600 },
         ],
         downMonthly: 34100,
         downPlan: '광랜안심 100M + 실속형 (월 34,100원)',
@@ -999,13 +1012,18 @@
       return (iso || todayISO()).replaceAll('-', '.');
     }
 
+    function getActiveBundles(info) {
+      return state.speed === '500M' ? info.bundles500 : info.bundles;
+    }
+
     function syncBundleOptions() {
       const info = ITV[state.pickCarrier];
+      const list = getActiveBundles(info);
       const sel = $('bundleSel');
-      sel.innerHTML = info.bundles.map((b, i) =>
+      sel.innerHTML = list.map((b, i) =>
         `<option value="${i}">${b.name} (월 ${b.monthly.toLocaleString('ko-KR')}원)</option>`
       ).join('');
-      if (state.bundleIdx >= info.bundles.length) state.bundleIdx = 0;
+      if (state.bundleIdx >= list.length) state.bundleIdx = 0;
       sel.value = String(state.bundleIdx);
     }
 
@@ -1033,7 +1051,8 @@
       const memo = $('staffMemo').value.trim();
 
       const pick = ITV[state.pickCarrier];
-      const bundle = pick.bundles[state.bundleIdx] || pick.bundles[0];
+      const activeBundles = getActiveBundles(pick);
+      const bundle = activeBundles[state.bundleIdx] || activeBundles[0];
 
       // Header & date
       $('pvDate').textContent = formatDot(qDate);
@@ -1085,9 +1104,7 @@
 
       $('pvNewCarrier').textContent = pick.label;
       $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
-      $('pvNewInet').textContent = state.speed === '500M'
-        ? pick.inet.replace(/기가/g, '500M').replace(/Giga /g, '500M ')
-        : pick.inet;
+      $('pvNewInet').textContent = state.speed === '500M' ? pick.inet500 : pick.inet;
       $('pvNewTv').textContent = pick.tv;
       $('pvNewSmartRow').style.display = pick.smartHome ? 'grid' : 'none';
       $('pvNewSmart').textContent = pick.smartHome || '';
@@ -1137,7 +1154,9 @@
         document.querySelectorAll('#speedSeg button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.speed = btn.dataset.speed;
+        state.bundleIdx = 0;
         syncSupportBySpeed();
+        syncBundleOptions();
         render();
       });
     });
@@ -1167,7 +1186,8 @@
     $('copyBtn').addEventListener('click', () => {
       const st = STORES[state.store];
       const pick = ITV[state.pickCarrier];
-      const b = pick.bundles[state.bundleIdx] || pick.bundles[0];
+      const bList = getActiveBundles(pick);
+      const b = bList[state.bundleIdx] || bList[0];
       const curM = Math.max(0, Number($('curMonthly').value) || 0);
       const pen = Math.max(0, Number($('curPenalty').value) || 0);
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
