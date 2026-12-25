@@ -44,28 +44,30 @@
 
     .app {
       display: grid;
-      grid-template-columns: 416px 1fr;
+      grid-template-columns: 456px 1fr;
       min-height: 100vh;
       gap: 0;
     }
 
-    /* Left control panel — harmonious obsidian & electric blue */
+    /* Left control panel — harmonious obsidian & electric blue, zero desktop scroll */
     .sidebar {
       background: var(--panel);
       border-right: 1px solid var(--panel-line);
       color: var(--panel-ink);
-      padding: 12px 14px 16px;
+      padding: 10px 12px 12px;
       overflow-y: auto;
       max-height: 100vh;
       position: sticky;
       top: 0;
       color-scheme: dark;
+      scrollbar-width: thin;
+      scrollbar-color: #262c3a transparent;
     }
     .sb-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 9px;
+      margin-bottom: 6px;
     }
     .sb-title h1 {
       font-size: 16px;
@@ -86,42 +88,42 @@
 
     .group {
       border: 1px solid var(--panel-line);
-      border-radius: 11px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
       background: var(--panel-card);
     }
     .group-title {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 900;
       color: #e2e8f0;
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       display: flex;
       align-items: center;
       gap: 5px;
     }
-    .field { margin-bottom: 6px; }
+    .field { margin-bottom: 4.5px; }
     .field:last-child { margin-bottom: 0; }
     .field label {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--panel-muted);
-      margin-bottom: 2px;
+      margin-bottom: 1.5px;
     }
     .row-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+      gap: 6px;
     }
     input[type="text"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
       min-width: 0;
       border: 1px solid #303849;
-      border-radius: 8px;
-      padding: 6px 9px;
+      border-radius: 7px;
+      padding: 4.5px 8px;
       font-family: inherit;
-      font-size: 12.2px;
+      font-size: 12px;
       font-weight: 600;
       color: #f8fafc;
       background: #0f131a;
@@ -148,10 +150,10 @@
       border: 1px solid #303849;
       background: #0f131a;
       color: #cbd5e1;
-      border-radius: 8px;
-      padding: 5.5px 4px;
+      border-radius: 7px;
+      padding: 4.5px 3px;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
@@ -192,24 +194,24 @@
 
     .actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 2px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 0;
     }
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 9px;
-      padding: 9px 10px;
+      border-radius: 8px;
+      padding: 8px 6px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       transition: transform .12s ease, opacity .12s ease;
     }
@@ -217,24 +219,24 @@
     .btn-primary {
       background: linear-gradient(135deg, #1d4ed8, #2563eb);
       color: #fff;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.38);
     }
     .btn-secondary {
       background: #1e2433;
       border: 1px solid #334155;
       color: #f1f5f9;
-      font-size: 12.5px;
-      padding: 9px 10px;
+      font-size: 11.5px;
+      padding: 8px 6px;
     }
     .btn-img {
       background: #0f172a;
       border: 1px solid #3b82f6;
       color: #93c5fd;
-      font-size: 12.5px;
-      padding: 9px 10px;
+      font-size: 11.5px;
+      padding: 8px 6px;
     }
     .btn-img:hover { background: rgba(37, 99, 235, 0.16); color: #bfdbfe; }
-    .btn-full { grid-column: 1 / -1; }
+    .btn-full { grid-column: auto; }
 
     /* Right preview area */
     .stage {
@@ -787,7 +789,7 @@
 
       <div class="group">
         <div class="group-title">🧩 결합 구성 (유심 이동 추가)</div>
-        <div class="seg" style="grid-template-columns: repeat(3, 1fr);" id="usimCountSeg">
+        <div class="seg" style="grid-template-columns: repeat(6, 1fr);" id="usimCountSeg">
           <button type="button" data-uc="0" data-code="MIT" class="active">MIT</button>
           <button type="button" data-uc="1" data-code="UIT">UIT</button>
           <button type="button" data-uc="1" data-code="MUIT">MUIT</button>
@@ -946,9 +948,9 @@
       </div>
 
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="printBtn">📄 PDF 저장 / 인쇄</button>
-        <button type="button" class="btn btn-img" id="imgBtn">🖼️ 이미지(PNG) 저장</button>
-        <button type="button" class="btn btn-secondary btn-full" id="copyBtn">📋 카톡 전송용 요약 복사</button>
+        <button type="button" class="btn btn-primary" id="printBtn">📄 PDF 저장</button>
+        <button type="button" class="btn btn-img" id="imgBtn">🖼️ PNG 저장</button>
+        <button type="button" class="btn btn-secondary btn-full" id="copyBtn">📋 카톡 복사</button>
       </div>
     </aside>
 
