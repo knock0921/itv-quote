@@ -979,7 +979,7 @@
             • <strong>LG 스마트홈(우리집 지킴이 Easy2+) 미가입 시</strong>: 지원금 <strong>20만 원 축소</strong><br />
             • <strong>첫 달 설치비 (1회 청구)</strong>: <span id="pvNoteInstall">-</span><br />
             • <strong>인터넷·TV 유지 기간 (M+12개월)</strong>: 이내 해지·하향·일시정지 시 사은품 환수가 발생할 수 있습니다. (1년 이후 변경 가능)<br />
-            <span id="pvNoteUsimWrap" style="display:none;">• <strong>유심 이동 유지 기간 (M+6개월)</strong>: M+6개월 유지 후 통신사 이동·해지·기기변경이 가능합니다.<br /></span>
+            • <strong>유심 이동 유지 기간 (M+6개월)</strong>: M+6개월 유지 후 통신사 이동·해지·기기변경이 가능합니다.<br />
             • 기존 통신사 해지·위약금은 고객센터(114)에서 정확한 금액을 확인하신 뒤 진행해 주세요.
           </section>
 
@@ -1302,7 +1302,6 @@
         ? `${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})`
         : `${fmt(giftAmt)} (${giftDesc})`;
       $('pvNoteInstall').textContent = instText;
-      $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       $('pvNewDown').textContent = pick.downPlan;
 
       // Timeline (clean intentional line breaks, zero orphan wraps)
