@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인터넷 · TV 맞춤 비교 견적서</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --line: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --soft: #f8fafc;
+      --brand: #2563eb;
+      --brand-soft: #eff6ff;
+      --brand-dark: #1e3a8a;
+      --skt: #e11d48;
+      --kt: #2563eb;
+      --lg: #9333ea;
+      --good: #059669;
+      --good-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 100vh;
+      gap: 0;
+    }
+
+    /* Left control panel */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 20px 18px 36px;
+      overflow-y: auto;
+      max-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+    .sb-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sb-title h1 {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .sb-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .group {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .group-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .field { margin-bottom: 9px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
+    }
+    textarea { resize: vertical; min-height: 54px; line-height: 1.4; }
+
+    .seg {
+      display: grid;
+      gap: 6px;
+    }
+    .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg button {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .14s ease;
+    }
+    .seg button:hover { background: var(--soft); }
+    .seg button.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .seg button.active.c-sk { background: var(--skt); border-color: var(--skt); }
+    .seg button.active.c-kt { background: var(--kt); border-color: var(--kt); }
+    .seg button.active.c-lg { background: var(--lg); border-color: var(--lg); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .chip {
+      border: 1px solid #e2e8f0;
+      background: var(--soft);
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--brand); color: var(--brand); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      position: sticky;
+      bottom: 0;
+      background: linear-gradient(to top, #fff 82%, transparent);
+      padding-top: 10px;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 28%, transparent);
+    }
+    .btn-secondary {
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 14px;
+    }
+
+    /* Right preview area */
+    .stage {
+      padding: 28px 24px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* A4 Sheet: 210mm x 297mm proportion */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .sheet-bar {
+      height: 8px;
+      background: var(--brand);
+    }
+    .sheet-body {
+      padding: 13mm 14mm 11mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* Header */
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      gap: 12px;
+    }
+    .q-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .q-store-pill {
+      display: inline-block;
+      background: var(--brand);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+    }
+    .q-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .q-head-sub {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .q-meta {
+      text-align: right;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.55;
+      white-space: nowrap;
+    }
+    .q-meta strong { color: var(--ink); }
+
+    /* Hero verdict */
+    .verdict {
+      border-radius: 14px;
+      padding: 15px 18px;
+      border: 1.5px solid #a7f3d0;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .verdict.is-loss {
+      border-color: #fecaca;
+      background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+    }
+    .verdict.is-even {
+      border-color: #fde68a;
+      background: linear-gradient(135deg, #fffbeb 0%, #fefce8 100%);
+    }
+    .v-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--good);
+      margin-bottom: 3px;
+    }
+    .verdict.is-loss .v-kicker { color: var(--bad); }
+    .verdict.is-even .v-kicker { color: var(--warn); }
+    .v-main {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #064e3b;
+      line-height: 1.25;
+    }
+    .verdict.is-loss .v-main { color: #7f1d1d; }
+    .verdict.is-even .v-main { color: #78350f; }
+    .v-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #065f46;
+      font-weight: 600;
+    }
+    .verdict.is-loss .v-sub { color: #991b1b; }
+    .verdict.is-even .v-sub { color: #92400e; }
+
+    .v-eq {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(15,23,42,0.08);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 195px;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .v-eq-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .v-eq-row.total {
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 3px;
+      padding-top: 3px;
+      font-weight: 900;
+      font-size: 12.5px;
+      color: var(--good);
+    }
+    .verdict.is-loss .v-eq-row.total { color: var(--bad); }
+    .verdict.is-even .v-eq-row.total { color: var(--warn); }
+
+    /* Side-by-side comparison */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 26px 1fr;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .c-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--brand);
+    }
+    .c-card {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #fff;
+    }
+    .c-card.new {
+      border-color: var(--pick-color, var(--brand));
+      background: var(--pick-bg, var(--brand-soft));
+    }
+    .c-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+    }
+    .c-tag {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .c-card.new .c-tag {
+      background: var(--pick-color, var(--brand));
+      color: #fff;
+    }
+    .c-carrier {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .c-card.new .c-carrier { color: var(--pick-color, var(--brand)); }
+    .c-price-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 4px 0 2px;
+    }
+    .c-price-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .c-price {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .c-card.new .c-price { color: var(--pick-color, var(--brand)); }
+    .c-rows {
+      display: grid;
+      gap: 4px;
+      font-size: 11.2px;
+    }
+    .c-row {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 6px;
+      align-items: start;
+    }
+    .c-row .k { color: var(--muted); font-weight: 700; }
+    .c-row .v { color: var(--ink); font-weight: 700; text-align: right; word-break: keep-all; }
+
+    /* Section title */
+    .sec-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sec-title span.sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* 3-carrier table */
+    table.comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 11.2px;
+    }
+    .comp-table th {
+      background: #0f172a;
+      color: #fff;
+      padding: 7px 8px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 10.8px;
+    }
+    .comp-table td {
+      padding: 8px 8px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .comp-table tr.is-pick td {
+      background: var(--pick-bg, #eff6ff);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .dot.sk { background: var(--skt); }
+    .dot.kt { background: var(--kt); }
+    .dot.lg { background: var(--lg); }
+    .best-chip {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      margin-left: 4px;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tl-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: var(--soft);
+    }
+    .tl-step {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--brand);
+      margin-bottom: 2px;
+    }
+    .tl-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .tl-desc {
+      font-size: 10.8px;
+      color: #475569;
+      line-height: 1.45;
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    /* Notice & memo */
+    .memo-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #fafafa;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #334155;
+      font-weight: 600;
+    }
+    .memo-box strong { color: var(--ink); }
+
+    .notice-box {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 10.4px;
+      line-height: 1.55;
+      color: #78350f;
+      font-weight: 600;
+      word-break: keep-all;
+    }
+    .notice-box strong { color: #451a03; }
+
+    /* Footer */
+    .q-foot {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      font-size: 10.2px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .q-foot strong { color: var(--ink); font-size: 11px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+      .stage { padding: 16px; }
+    }
+
+    /* A4 exact print styles */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .app { display: block !important; }
+      .sidebar, .toast { display: none !important; }
+      .stage { padding: 0 !important; display: block !important; }
+      .sheet {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        page-break-after: avoid;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left input panel -->
+    <aside class="sidebar">
+      <div class="sb-title">
+        <h1>인+TV 비교 견적서</h1>
+        <span class="sb-badge">PDF 출력용</span>
+      </div>
+
+      <div class="group">
+        <div class="group-title">🏪 매장 선택</div>
+        <div class="seg cols-2" id="storeSeg">
+          <button type="button" data-store="deokcheon" class="active">휴대폰아울렛 덕천</button>
+          <button type="button" data-store="sajik">직폰 사직점</button>
+          <button type="button" data-store="guseo">직폰 구서점</button>
+          <button type="button" data-store="namgu">와싸폰 남구점</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">👤 고객 · 상담 정보</div>
+        <div class="row-2">
+          <div class="field">
+            <label for="custName">고객명 (선택)</label>
+            <input type="text" id="custName" placeholder="예: 홍길동 님" />
+          </div>
+          <div class="field">
+            <label for="staffName">담당자 (선택)</label>
+            <input type="text" id="staffName" placeholder="예: 김도 팀장" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="quoteDate">견적 기준일</label>
+          <input type="date" id="quoteDate" />
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">🏠 고객 기존 이용 조건</div>
+        <div class="field">
+          <label>기존 통신사</label>
+          <div class="seg cols-4" id="curCarrierSeg">
+            <button type="button" data-cc="SKT">SKT</button>
+            <button type="button" data-cc="KT" class="active">KT</button>
+            <button type="button" data-cc="LG U+">LG U+</button>
+            <button type="button" data-cc="기타">기타</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="curPlan">기존 상품명</label>
+          <input type="text" id="curPlan" value="인터넷 500M + TV 기본" />
+          <div class="chips">
+            <button type="button" class="chip" data-plan="인터넷 100M + TV 기본">100M+TV</button>
+            <button type="button" class="chip" data-plan="인터넷 500M + TV 기본">500M+TV</button>
+            <button type="button" class="chip" data-plan="인터넷 1G + TV 기본">1G+TV</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="curMonthly">현재 월 요금 (원)</label>
+            <input type="number" id="curMonthly" value="44000" step="100" min="0" />
+          </div>
+          <div class="field">
+            <label for="curPenalty">예상 위약금 (원)</label>
+            <input type="number" id="curPenalty" value="0" step="10000" min="0" />
+          </div>
+        </div>
+        <div class="chips" style="margin-top:2px;">
+          <button type="button" class="chip" data-cur="35000">월 3.5만</button>
+          <button type="button" class="chip" data-cur="44000">월 4.4만</button>
+          <button type="button" class="chip" data-cur="50000">월 5만</button>
+          <button type="button" class="chip" data-pen="0">위약금 0</button>
+          <button type="button" class="chip" data-pen="100000">위약금 10만</button>
+          <button type="button" class="chip" data-pen="200000">위약금 20만</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">✨ 변경 추천 조건</div>
+        <div class="field">
+          <label>추천 통신사 선택</label>
+          <div class="seg cols-3" id="pickCarrierSeg">
+            <button type="button" data-pc="SK" class="c-sk">SK 브로드밴드</button>
+            <button type="button" data-pc="KT" class="c-kt">KT</button>
+            <button type="button" data-pc="LG" class="c-lg active">LG U+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bundleSel">결합 기준</label>
+          <select id="bundleSel"></select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="giftAmt">총 지원금 (원)</label>
+            <input type="number" id="giftAmt" value="800000" step="10000" min="0" />
+          </div>
+          <div class="field">
+            <label for="giftDesc">지원금 구성</label>
+            <input type="text" id="giftDesc" value="전액 현금 지급" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="staffMemo">담당자 한줄 메모 (선택)</label>
+          <textarea id="staffMemo" placeholder="예: 1년 후 광랜으로 낮추시면 월 요금이 약 1만 원 더 줄어듭니다."></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="printBtn">📄 PDF 저장 / 인쇄 (A4 1장)</button>
+        <button type="button" class="btn btn-secondary" id="copyBtn">📋 카톡 전송용 요약 복사</button>
+      </div>
+    </aside>
+
+    <!-- Right A4 live preview -->
+    <main class="stage">
+      <article class="sheet" id="quoteSheet">
+        <div class="sheet-bar"></div>
+        <div class="sheet-body">
+          <!-- Header -->
+          <header class="q-head">
+            <div>
+              <div class="q-brand">
+                <span class="q-store-pill" id="pvStorePill">휴대폰아울렛 덕천점</span>
+              </div>
+              <h2>인터넷 · TV 맞춤 비교 견적서</h2>
+              <p class="q-head-sub">고객님 기존 요금 기준으로 1년 실질 이득과 이후 변경 요금까지 투명하게 비교해 드립니다.</p>
+            </div>
+            <div class="q-meta">
+              <div><strong>견적일</strong> <span id="pvDate">-</span></div>
+              <div id="pvCustRow"><strong>고객명</strong> <span id="pvCust">-</span></div>
+              <div id="pvStaffRow"><strong>담당자</strong> <span id="pvStaff">-</span></div>
+            </div>
+          </header>
+
+          <!-- Hero verdict -->
+          <section class="verdict" id="pvVerdict">
+            <div>
+              <div class="v-kicker" id="pvVerdictKicker">1년 기준 실질 혜택</div>
+              <div class="v-main" id="pvVerdictMain">-</div>
+              <div class="v-sub" id="pvVerdictSub">-</div>
+            </div>
+            <div class="v-eq">
+              <div class="v-eq-row"><span>총 지원금</span><strong id="pvEqGift">-</strong></div>
+              <div class="v-eq-row"><span>1년 요금 차액</span><strong id="pvEqDiff">-</strong></div>
+              <div class="v-eq-row"><span>예상 위약금</span><strong id="pvEqPen">-</strong></div>
+              <div class="v-eq-row total"><span>최종 실질 이득</span><span id="pvEqNet">-</span></div>
+            </div>
+          </section>
+
+          <!-- Side-by-side comparison -->
+          <section>
+            <h3 class="sec-title">기존 조건 vs 변경 추천 한눈에 비교 <span class="sub">월 요금 부가세 포함 기준</span></h3>
+            <div class="compare">
+              <div class="c-card">
+                <div class="c-head">
+                  <span class="c-tag">기존 이용</span>
+                  <span class="c-carrier" id="pvCurCarrier">KT</span>
+                </div>
+                <div class="c-price-box">
+                  <span class="c-price-lbl">현재 월 요금</span>
+                  <span class="c-price" id="pvCurMonthly">월 44,000원</span>
+                </div>
+                <div class="c-rows">
+                  <div class="c-row"><span class="k">이용 상품</span><span class="v" id="pvCurPlan">-</span></div>
+                  <div class="c-row"><span class="k">1년 납부액</span><span class="v" id="pvCurYear">-</span></div>
+                  <div class="c-row"><span class="k">예상 위약금</span><span class="v" id="pvCurPen">-</span></div>
+                  <div class="c-row"><span class="k">사은품 혜택</span><span class="v">없음 (0원)</span></div>
+                </div>
+              </div>
+
+              <div class="c-arrow">→</div>
+
+              <div class="c-card new" id="pvNewCard">
+                <div class="c-head">
+                  <span class="c-tag">변경 추천</span>
+                  <span class="c-carrier" id="pvNewCarrier">LG U+</span>
+                </div>
+                <div class="c-price-box">
+                  <span class="c-price-lbl">초기 1년 월 요금</span>
+                  <span class="c-price" id="pvNewMonthly">월 50,600원</span>
+                </div>
+                <div class="c-rows">
+                  <div class="c-row"><span class="k">인터넷</span><span class="v" id="pvNewInet">-</span></div>
+                  <div class="c-row"><span class="k">TV</span><span class="v" id="pvNewTv">-</span></div>
+                  <div class="c-row"><span class="k">결합 기준</span><span class="v" id="pvNewBundle">-</span></div>
+                  <div class="c-row"><span class="k">총 지원금</span><span class="v" id="pvNewGift">-</span></div>
+                  <div class="c-row"><span class="k">1년 후 최저</span><span class="v" id="pvNewDown">-</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3-carrier table -->
+          <section>
+            <h3 class="sec-title">통신 3사 비교 요약표 <span class="sub">현재 월 요금 · 위약금 동일 반영</span></h3>
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>통신사</th>
+                  <th>1년 유지 월 요금</th>
+                  <th>월 차액</th>
+                  <th>총 지원금</th>
+                  <th>1년 실질 이득</th>
+                  <th>1년 후 최저 변경</th>
+                </tr>
+              </thead>
+              <tbody id="pvTableBody"></tbody>
+            </table>
+          </section>
+
+          <!-- Customer reassurance timeline -->
+          <section>
+            <h3 class="sec-title">고객 안심 진행 타임라인 <span class="sub">설치일부터 1년 이후까지 한눈에</span></h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-step">STEP 1 · 설치 완료</div>
+                <div class="tl-title" id="pvTl1Title">사은품 지급 안내</div>
+                <div class="tl-desc" id="pvTl1Desc">-</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-step">STEP 2 · 1년 유지</div>
+                <div class="tl-title" id="pvTl2Title">약정 요금 유지 기간</div>
+                <div class="tl-desc" id="pvTl2Desc">-</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-step">STEP 3 · 1년 이후</div>
+                <div class="tl-title">최저 상품 변경 가능</div>
+                <div class="tl-desc" id="pvTl3Desc">-</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Optional staff memo -->
+          <div class="memo-box" id="pvMemoBox" style="display:none;">
+            <strong>💬 담당자 안내 메모</strong><br />
+            <span id="pvMemoText"></span>
+          </div>
+
+          <!-- Important notes -->
+          <section class="notice-box">
+            <strong>⚠️ 확인해 주세요 (지원금 변동 · 유의사항)</strong><br />
+            • <strong>1기가 미가용 및 500M 가입 시</strong>: 지원금 <strong>15만 원 축소</strong> &nbsp;|&nbsp;
+            <strong>LG 스마트홈(우리집 지킴이 Easy2+) 미가입 시</strong>: 지원금 <strong>20만 원 축소</strong><br />
+            • 기존 통신사 해지·위약금은 고객센터(114)에서 정확한 금액을 확인하신 뒤 진행해 주세요.<br />
+            • 설치일 기준 <strong>1년 이내 해지·하향·일시정지 시 사은품 환수</strong>가 발생할 수 있습니다. (1년 이후 변경 가능)
+          </section>
+
+          <!-- Footer -->
+          <footer class="q-foot">
+            <div>
+              <strong id="pvFootStore">휴대폰아울렛 덕천점</strong><br />
+              <span id="pvFootInfo">-</span>
+            </div>
+            <div style="text-align:right;">
+              본 견적서는 작성일 기준 안내용 자료이며,<br />
+              설치 가능 속도·결합 조건에 따라 일부 변동될 수 있습니다.
+            </div>
+          </footer>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORES = {
+      deokcheon: {
+        name: '휴대폰아울렛 덕천점',
+        brand: '#2563eb',
+        soft: '#eff6ff',
+        info: '부산 북구 금곡대로8번길 33 1층 (아남프라자) · 010-5813-1380 · 평일 10:00~20:00 / 일 10:00~19:00',
+      },
+      sajik: {
+        name: '직폰 사직점',
+        brand: '#d97706',
+        soft: '#fffbeb',
+        info: '부산 동래구 사직동 · 카카오톡 채널 @직폰사직점 · 매일 상담 가능',
+      },
+      guseo: {
+        name: '직폰 구서점',
+        brand: '#be123c',
+        soft: '#fff1f2',
+        info: '부산 금정구 구서동 · 카카오톡 채널 @직폰구서점 · 매일 상담 가능',
+      },
+      namgu: {
+        name: '와싸폰 남구점',
+        brand: '#db2777',
+        soft: '#fdf2f8',
+        info: '부산 남구 · 카카오톡 채널 @와싸폰남구점 · 매일 상담 가능',
+      },
+    };
+
+    const ITV = {
+      SK: {
+        key: 'SK', label: 'SK 브로드밴드', dot: 'sk', color: '#e11d48', bg: '#fff1f2',
+        inet: '기가인터넷+WiFi (Giga WiFi)',
+        tv: 'B tv max (Smart3)',
+        supportDefault: 800000,
+        supportDescDefault: '신세계 20만 + 현금 60만',
+        bundles: [
+          { name: '요즘가족결합 기준', monthly: 52800 },
+        ],
+        downMonthly: 31900,
+        downPlan: '광랜 100M + B tv 이코노미 (월 31,900원)',
+      },
+      KT: {
+        key: 'KT', label: 'KT', dot: 'kt', color: '#2563eb', bg: '#eff6ff',
+        inet: '에센스 와이파이 (기가 홈 ax)',
+        tv: '지니TV 모든G (기가지니4)',
+        supportDefault: 800000,
+        supportDescDefault: '전액 현금 지급',
+        bundles: [
+          { name: '프리미엄 가족 결합 기준', monthly: 53900 },
+          { name: '프리미엄 싱글 결합 기준', monthly: 59400 },
+        ],
+        downMonthly: 38500,
+        downPlan: '슬림 100M + 지니TV 베이직 (월 38,500원)',
+      },
+      LG: {
+        key: 'LG', label: 'LG U+', dot: 'lg', color: '#9333ea', bg: '#faf5ff',
+        inet: '기가 안심 WiFi6 + 스마트홈',
+        tv: '기본형 방송패스 (4K UHD4)',
+        supportDefault: 800000,
+        supportDescDefault: '전액 현금 지급',
+        bundles: [
+          { name: '참쉬운 결합 기준', monthly: 50600 },
+          { name: '투게더 결합 기준', monthly: 52800 },
+        ],
+        downMonthly: 34100,
+        downPlan: '광랜안심 100M + 실속형 (월 34,100원)',
+      },
+    };
+
+    const $ = id => document.getElementById(id);
+    const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
+    const fmtSigned = n => {
+      const v = Math.round(Number(n) || 0);
+      if (v === 0) return '0원';
+      return (v > 0 ? '+' : '-') + Math.abs(v).toLocaleString('ko-KR') + '원';
+    };
+
+    const state = {
+      store: 'deokcheon',
+      curCarrier: 'KT',
+      pickCarrier: 'LG',
+      bundleIdx: 0,
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function addYearStr(iso) {
+      const [y, m, d] = (iso || todayISO()).split('-').map(Number);
+      return `${y + 1}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')}`;
+    }
+
+    function formatDot(iso) {
+      return (iso || todayISO()).replaceAll('-', '.');
+    }
+
+    function syncBundleOptions() {
+      const info = ITV[state.pickCarrier];
+      const sel = $('bundleSel');
+      sel.innerHTML = info.bundles.map((b, i) =>
+        `<option value="${i}">${b.name} (월 ${b.monthly.toLocaleString('ko-KR')}원)</option>`
+      ).join('');
+      if (state.bundleIdx >= info.bundles.length) state.bundleIdx = 0;
+      sel.value = String(state.bundleIdx);
+    }
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function render() {
+      const st = STORES[state.store];
+      document.documentElement.style.setProperty('--brand', st.brand);
+      document.documentElement.style.setProperty('--brand-soft', st.soft);
+
+      const qDate = $('quoteDate').value || todayISO();
+      const custName = $('custName').value.trim();
+      const staffName = $('staffName').value.trim();
+      const curPlan = $('curPlan').value.trim() || '인터넷 + TV';
+      const curMonthly = Math.max(0, Number($('curMonthly').value) || 0);
+      const curPenalty = Math.max(0, Number($('curPenalty').value) || 0);
+      const giftAmt = Math.max(0, Number($('giftAmt').value) || 0);
+      const giftDesc = $('giftDesc').value.trim() || '현금 지원';
+      const memo = $('staffMemo').value.trim();
+
+      const pick = ITV[state.pickCarrier];
+      const bundle = pick.bundles[state.bundleIdx] || pick.bundles[0];
+
+      // Header & footer
+      $('pvStorePill').textContent = st.name;
+      $('pvFootStore').textContent = st.name;
+      $('pvFootInfo').textContent = st.info;
+      $('pvDate').textContent = formatDot(qDate);
+      $('pvCustRow').style.display = custName ? 'block' : 'none';
+      $('pvCust').textContent = custName || '-';
+      $('pvStaffRow').style.display = staffName ? 'block' : 'none';
+      $('pvStaff').textContent = staffName || '-';
+
+      // Colors for picked carrier card
+      const nc = $('pvNewCard');
+      nc.style.setProperty('--pick-color', pick.color);
+      nc.style.setProperty('--pick-bg', pick.bg);
+
+      // Core math
+      const monthDiff = bundle.monthly - curMonthly;
+      const yearDiff = monthDiff * 12;
+      const netGain = giftAmt - yearDiff - curPenalty;
+      const downDiff = pick.downMonthly - curMonthly;
+
+      // Hero verdict
+      const vd = $('pvVerdict');
+      vd.classList.remove('is-loss', 'is-even');
+      if (netGain > 0) {
+        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 1년 실질 혜택`;
+        $('pvVerdictMain').textContent = `1년 동안 약 ${fmt(netGain)} 이득이에요!`;
+        $('pvVerdictSub').textContent = `지원금 ${fmt(giftAmt)}에서 1년 요금 차액과 위약금을 모두 뺀 실제 남는 금액입니다.`;
+      } else if (netGain === 0) {
+        vd.classList.add('is-even');
+        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 손익 동일`;
+        $('pvVerdictMain').textContent = `1년 기준 기존 조건과 거의 같아요`;
+        $('pvVerdictSub').textContent = `1년 이후 최저 상품으로 낮추면 매월 절약 효과를 보실 수 있습니다.`;
+      } else {
+        vd.classList.add('is-loss');
+        $('pvVerdictKicker').textContent = `${pick.label} 변경 시 · 주의 필요`;
+        $('pvVerdictMain').textContent = `1년 기준 약 ${fmt(Math.abs(netGain))} 부담이 커요`;
+        $('pvVerdictSub').textContent = `위약금이나 요금 차액이 커서 약정 만료 시점에 변경하시는 걸 추천드립니다.`;
+      }
+      $('pvEqGift').textContent = `+${fmt(giftAmt)}`;
+      $('pvEqDiff').textContent = yearDiff === 0 ? '0원' : (yearDiff > 0 ? `-${fmt(yearDiff)}` : `+${fmt(Math.abs(yearDiff))}`);
+      $('pvEqPen').textContent = curPenalty > 0 ? `-${fmt(curPenalty)}` : '0원';
+      $('pvEqNet').textContent = fmtSigned(netGain);
+
+      // Left / Right comparison cards
+      $('pvCurCarrier').textContent = state.curCarrier;
+      $('pvCurMonthly').textContent = `월 ${fmt(curMonthly)}`;
+      $('pvCurPlan').textContent = curPlan;
+      $('pvCurYear').textContent = fmt(curMonthly * 12);
+      $('pvCurPen').textContent = fmt(curPenalty);
+
+      $('pvNewCarrier').textContent = pick.label;
+      $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
+      $('pvNewInet').textContent = pick.inet;
+      $('pvNewTv').textContent = pick.tv;
+      $('pvNewBundle').textContent = bundle.name;
+      $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
+      $('pvNewDown').textContent = pick.downPlan;
+
+      // 3-carrier table
+      const rows = ['SK', 'KT', 'LG'].map(k => {
+        const c = ITV[k];
+        const b = k === state.pickCarrier ? bundle : c.bundles[0];
+        const g = k === state.pickCarrier ? giftAmt : c.supportDefault;
+        const mDiff = b.monthly - curMonthly;
+        const gain = g - (mDiff * 12) - curPenalty;
+        return { k, c, b, g, mDiff, gain };
+      });
+      const maxGain = Math.max(...rows.map(r => r.gain));
+
+      $('pvTableBody').innerHTML = rows.map(r => {
+        const isPick = r.k === state.pickCarrier;
+        const isBest = r.gain === maxGain;
+        return `<tr class="${isPick ? 'is-pick' : ''}" style="${isPick ? `--pick-bg:${r.c.bg}` : ''}">
+          <td><span class="dot ${r.c.dot}"></span>${r.c.label}${isBest ? '<span class="best-chip">최대</span>' : ''}</td>
+          <td>월 ${fmt(r.b.monthly)}</td>
+          <td style="color:${r.mDiff > 0 ? '#dc2626' : (r.mDiff < 0 ? '#059669' : '#334155')};">${r.mDiff === 0 ? '동일' : (r.mDiff > 0 ? '+' : '-') + fmt(Math.abs(r.mDiff))}</td>
+          <td>${fmt(r.g)}</td>
+          <td style="color:${r.gain >= 0 ? '#059669' : '#dc2626'};font-weight:900;">${fmtSigned(r.gain)}</td>
+          <td>월 ${fmt(r.c.downMonthly)}</td>
+        </tr>`;
+      }).join('');
+
+      // Timeline
+      const startDot = formatDot(qDate);
+      const endDot = addYearStr(qDate);
+      $('pvTl1Desc').textContent = `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 기준을 안내해 드립니다.`;
+      $('pvTl2Desc').textContent = `${startDot} ~ ${endDot} 동안 월 ${fmt(bundle.monthly)} 기준으로 유지합니다.`;
+      $('pvTl3Desc').textContent = `${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`;
+
+      // Memo
+      $('pvMemoBox').style.display = memo ? 'block' : 'none';
+      $('pvMemoText').textContent = memo;
+    }
+
+    // Bind events
+    $('quoteDate').value = todayISO();
+    syncBundleOptions();
+
+    document.querySelectorAll('#storeSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#storeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.store = btn.dataset.store;
+        render();
+      });
+    });
+
+    document.querySelectorAll('#curCarrierSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#curCarrierSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.curCarrier = btn.dataset.cc;
+        render();
+      });
+    });
+
+    document.querySelectorAll('#pickCarrierSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pickCarrierSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pickCarrier = btn.dataset.pc;
+        state.bundleIdx = 0;
+        const info = ITV[state.pickCarrier];
+        $('giftAmt').value = info.supportDefault;
+        $('giftDesc').value = info.supportDescDefault;
+        syncBundleOptions();
+        render();
+      });
+    });
+
+    $('bundleSel').addEventListener('change', e => {
+      state.bundleIdx = Number(e.target.value) || 0;
+      render();
+    });
+
+    document.querySelectorAll('.chip[data-plan]').forEach(ch => {
+      ch.addEventListener('click', () => { $('curPlan').value = ch.dataset.plan; render(); });
+    });
+    document.querySelectorAll('.chip[data-cur]').forEach(ch => {
+      ch.addEventListener('click', () => { $('curMonthly').value = ch.dataset.cur; render(); });
+    });
+    document.querySelectorAll('.chip[data-pen]').forEach(ch => {
+      ch.addEventListener('click', () => { $('curPenalty').value = ch.dataset.pen; render(); });
+    });
+
+    ['custName', 'staffName', 'quoteDate', 'curPlan', 'curMonthly', 'curPenalty', 'giftAmt', 'giftDesc', 'staffMemo']
+      .forEach(id => $(id).addEventListener('input', render));
+
+    $('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    $('copyBtn').addEventListener('click', () => {
+      const st = STORES[state.store];
+      const pick = ITV[state.pickCarrier];
+      const b = pick.bundles[state.bundleIdx] || pick.bundles[0];
+      const curM = Math.max(0, Number($('curMonthly').value) || 0);
+      const pen = Math.max(0, Number($('curPenalty').value) || 0);
+      const gift = Math.max(0, Number($('giftAmt').value) || 0);
+      const net = gift - ((b.monthly - curM) * 12) - pen;
+      const text = [
+        `[${st.name} · 인터넷+TV 비교 견적 안내]`,
+        `• 기존: ${state.curCarrier} / 월 ${fmt(curM)}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
+        `• 변경: ${pick.label} (${b.name}) / 월 ${fmt(b.monthly)}`,
+        `• 지원금: ${fmt(gift)} (${$('giftDesc').value.trim() || '현금 지원'})`,
+        `• 1년 실질 이득: ${fmtSigned(net)}`,
+        `• 1년 이후 최저 변경: ${pick.downPlan}`,
+        ``,
+        `※ 본 안내는 작성일 기준 참고용이며, 설치 가능 속도와 결합 조건에 따라 일부 변동될 수 있습니다.`,
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? '카톡 전송용 요약 복사 완료!' : '복사가 제한된 환경입니다. PDF 저장을 이용해 주세요.');
+    });
+
+    render();
+  </script>
+</body>
+</html>
