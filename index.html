@@ -1108,9 +1108,8 @@
             • <strong>1기가 미가용 및 500M 가입 시</strong>: 지원금 <strong>15만 원 축소</strong><br />
             • <strong>LG 스마트홈(우리집 지킴이 Easy2+) 미가입 시</strong>: 지원금 <strong>20만 원 축소</strong><br />
             • <strong>첫 달 설치비 (1회 청구)</strong>: <span id="pvNoteInstall">-</span><br />
-            • <strong>인터넷·TV 유지 기간 (M+12개월)</strong>: 이내 해지·하향·일시정지 시 사은품 환수가 발생할 수 있습니다. (1년 이후 변경 가능)<br />
-            <span id="pvNoteUsimWrap" style="display:none;">• <strong>유심 이동 유지 기간 (M+6개월)</strong>: M+6개월 유지 후 통신사 이동·해지·기기변경이 가능합니다.<br /></span>
-            • 기존 통신사 해지·위약금은 고객센터(114)에서 정확한 금액을 확인하신 뒤 진행해 주세요.
+            • <strong>인터넷·TV 유지 기간 (M+12개월)</strong>: 이내 해지·하향·일시정지 시 사은품 환수가 발생할 수 있습니다. (1년 이후 변경 가능)
+            <span id="pvNoteUsimWrap" style="display:none;"><br />• <strong>유심 이동 유지 기간 (M+6개월)</strong>: M+6개월 유지 후 통신사 이동·해지·기기변경이 가능합니다.</span>
           </section>
 
           <!-- Footer -->
@@ -1460,8 +1459,8 @@
       const dpPrice = dpMatch ? dpMatch[2].trim() : '';
       const dpLine = dpPrice ? `${dpPrice} · <strong>${downDiffText}</strong>` : `현재 대비 <strong>${downDiffText}</strong>`;
       $('pvTl1Desc').innerHTML = (uCnt > 0 && uGiftTotal > 0)
-        ? `개통 후 총 <strong>${fmt(totalGift)}</strong> 지급<br>(${uBreakdown})<br>기존 인터넷은 새 설치 후 해지!`
-        : `개통 후 <strong>${fmt(totalGift)}</strong> 지급<br>(${giftDesc})<br>기존 인터넷은 새 설치 후 해지!`;
+        ? `개통 후 총 <strong>${fmt(totalGift)}</strong> 지급<br>(${uBreakdown})`
+        : `개통 후 <strong>${fmt(totalGift)}</strong> 지급<br>(${giftDesc})`;
       $('pvTl2Desc').innerHTML = uCnt > 0
         ? `인+TV: 1년 <strong>월 ${fmt(bundle.monthly)}</strong><br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
         : `${startDot} ~ ${endDot}<br><strong>월 ${fmt(bundle.monthly)}</strong> 기준 유지<br>(M+12개월 약정 유지)`;
