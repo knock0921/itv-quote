@@ -175,10 +175,7 @@
       grid-template-columns: 1fr;
       gap: 8px;
       margin-top: 14px;
-      position: sticky;
-      bottom: 0;
-      background: linear-gradient(to top, #fff 82%, transparent);
-      padding-top: 10px;
+      padding-top: 6px;
     }
     .btn {
       width: 100%;
@@ -488,13 +485,24 @@
     .comp-table tr.is-pick td {
       background: var(--pick-bg, #eff6ff);
     }
+    .comp-table th:first-child,
+    .comp-table td:first-child {
+      text-align: left;
+      padding-left: 16px;
+      white-space: nowrap;
+    }
+    .comp-table .c-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      vertical-align: middle;
+    }
     .dot {
       display: inline-block;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
+      flex-shrink: 0;
     }
     .dot.sk { background: var(--skt); }
     .dot.kt { background: var(--kt); }
@@ -1109,7 +1117,7 @@
         const isPick = r.k === state.pickCarrier;
         const isBest = r.gain === maxGain;
         return `<tr class="${isPick ? 'is-pick' : ''}" style="${isPick ? `--pick-bg:${r.c.bg}` : ''}">
-          <td><span class="dot ${r.c.dot}"></span>${r.c.label}${isBest ? '<span class="best-chip">최대</span>' : ''}</td>
+          <td><span class="c-cell"><span class="dot ${r.c.dot}"></span><span>${r.c.label}</span>${isBest ? '<span class="best-chip">최대</span>' : ''}</span></td>
           <td>월 ${fmt(r.b.monthly)}</td>
           <td style="color:${r.mDiff > 0 ? '#dc2626' : (r.mDiff < 0 ? '#059669' : '#334155')};">${r.mDiff === 0 ? '동일' : (r.mDiff > 0 ? '+' : '-') + fmt(Math.abs(r.mDiff))}</td>
           <td>${fmt(r.g)}</td>
