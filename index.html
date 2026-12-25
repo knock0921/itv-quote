@@ -140,6 +140,8 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
       transition: all .14s ease;
     }
     .seg button:hover { background: var(--soft); }
@@ -963,8 +965,8 @@
         supportDefault: 800000,
         supportDescDefault: '전액 현금 지급',
         bundles: [
-          { name: '참쉬운 결합 기준', monthly: 50600 },
           { name: '투게더 결합 기준', monthly: 52800 },
+          { name: '참쉬운 결합 기준', monthly: 50600 },
         ],
         bundles500: [
           { name: '투게더 결합 기준', monthly: 49500 },
