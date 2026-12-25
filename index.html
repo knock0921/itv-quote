@@ -62,10 +62,28 @@
       top: 0;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
       color-scheme: dark;
       scrollbar-width: thin;
       scrollbar-color: #262c3a transparent;
     }
+    .sidebar.is-mit .group {
+      padding: 11px 12px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1 1 auto;
+    }
+    .sidebar.is-mit .group-title { margin-bottom: 7px; font-size: 12.2px; }
+    .sidebar.is-mit .field { margin-bottom: 7px; }
+    .sidebar.is-mit .field:last-child { margin-bottom: 0; }
+    .sidebar.is-mit .seg button { padding: 7px 4px; }
+    .sidebar.is-mit input[type="text"],
+    .sidebar.is-mit input[type="number"],
+    .sidebar.is-mit input[type="date"],
+    .sidebar.is-mit select { padding: 8px 10px; }
     .sb-title {
       display: flex;
       align-items: center;
@@ -204,8 +222,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
-      margin-top: auto;
-      padding-top: 10px;
+      margin-top: 2px;
+      padding-top: 6px;
       flex-shrink: 0;
     }
     .btn {
@@ -1448,6 +1466,8 @@
       $('pvSpotSub').textContent = `(${uBreakdown})`;
       $('pvNoteInstall').textContent = instText;
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
+      const sbEl = document.querySelector('.sidebar');
+      if (sbEl) sbEl.classList.toggle('is-mit', uCnt === 0);
       $('pvNewDown').innerHTML = dpMatchCard
         ? `<span style="white-space:nowrap;font-size:11.2px;">${dpMatchCard[1].trim()}</span><br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${dpMatchCard[2].trim()})</span>`
         : effDownPlan;
