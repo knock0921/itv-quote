@@ -328,9 +328,11 @@
     .verdict.is-even .v-main { color: #78350f; }
     .v-sub {
       margin-top: 6px;
-      font-size: 12.5px;
+      font-size: 12.2px;
       color: #065f46;
       font-weight: 600;
+      word-break: keep-all;
+      line-height: 1.45;
     }
     .verdict.is-loss .v-sub { color: #991b1b; }
     .verdict.is-even .v-sub { color: #92400e; }
@@ -1251,8 +1253,8 @@
           ? `총 약 ${fmt(netGain)} 실질 이득이에요!`
           : `1년 동안 약 ${fmt(netGain)} 이득이에요!`;
         $('pvVerdictSub').textContent = uCnt > 0
-          ? `총 지원금 ${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})에서 요금 차액과 위약금을 뺀 금액입니다.`
-          : `지원금 ${fmt(giftAmt)}에서 1년 요금 차액과 위약금을 모두 뺀 실제 남는 금액입니다.`;
+          ? `총 지원금 ${fmt(totalGift)}에서 차액·위약금을 뺀 실수령액입니다.`
+          : `지원금 ${fmt(giftAmt)}에서 1년 차액·위약금을 뺀 실수령액입니다.`;
       } else if (netGain === 0) {
         vd.classList.add('is-even');
         $('pvVerdictKicker').textContent = `${comboCode} · ${pick.label} 변경 시 · 손익 동일`;
@@ -1303,18 +1305,21 @@
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       $('pvNewDown').textContent = pick.downPlan;
 
-      // Timeline
+      // Timeline (clean intentional line breaks, zero orphan wraps)
       const startDot = formatDot(qDate);
       const endDot = addYearStr(qDate);
-      $('pvTl1Desc').textContent = uCnt > 0
-        ? `개통 후 총 ${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)}) 지급 · 기존 인터넷은 새 설치 완료 후 해지!`
-        : `개통 확인 후 총 ${fmt(giftAmt)} (${giftDesc}) 지급 · 기존 인터넷은 반드시 새 인터넷 설치 완료 후 해지해 주세요!`;
-      $('pvTl2Desc').textContent = uCnt > 0
-        ? `인+TV는 1년(${startDot}~${endDot}) 월 ${fmt(bundle.monthly)} · 유심(${uCnt}명)은 M+6개월 유지 (이후 번호이동·해지·기기변경 가능)`
-        : `${startDot} ~ ${endDot} 동안 월 ${fmt(bundle.monthly)} 기준으로 유지합니다.`;
-      $('pvTl3Desc').textContent = uCnt > 0
-        ? `유심 M+6개월 후 자유 변경 · 인+TV는 ${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`
-        : `${endDot} 이후 ${pick.downPlan} 변경 시 현재보다 ${downDiff === 0 ? '동일' : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`)}됩니다.`;
+      const downDiffText = downDiff === 0
+        ? '동일'
+        : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`);
+      $('pvTl1Desc').innerHTML = uCnt > 0
+        ? `개통 후 총 ${fmt(totalGift)} 지급<br>(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})<br>기존 인터넷은 새 설치 후 해지!`
+        : `개통 후 ${fmt(giftAmt)} (${giftDesc}) 지급<br>기존 인터넷은 새 설치 후 해지!`;
+      $('pvTl2Desc').innerHTML = uCnt > 0
+        ? `인+TV: 1년 월 ${fmt(bundle.monthly)}<br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
+        : `${startDot} ~ ${endDot}<br>월 ${fmt(bundle.monthly)} 기준 유지`;
+      $('pvTl3Desc').innerHTML = uCnt > 0
+        ? `유심: M+6개월 후 자유 변경<br>인+TV: ${pick.downPlan}<br>현재 대비 <strong>${downDiffText}</strong>`
+        : `${endDot} 이후 변경 가능<br>${pick.downPlan}<br>현재 대비 <strong>${downDiffText}</strong>`;
 
       // Memo
       $('pvMemoBox').style.display = memo ? 'block' : 'none';
