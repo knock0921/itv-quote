@@ -727,6 +727,13 @@
             <button type="button" data-speed="500M">500M (−15만)</button>
           </div>
         </div>
+        <div class="field" id="smartHomeField" style="display:none;">
+          <label>LG 스마트홈 (우리집 지킴이 Easy2+)</label>
+          <div class="seg cols-2" id="smartHomeSeg">
+            <button type="button" data-sh="on" class="active">포함 (기본)</button>
+            <button type="button" data-sh="off">미가입 (−20만)</button>
+          </div>
+        </div>
         <div class="field">
           <label for="bundleSel">결합 기준</label>
           <select id="bundleSel"></select>
@@ -963,6 +970,10 @@
           { name: '투게더 결합 기준', monthly: 49500 },
           { name: '참 쉬운 가족 결합 기준', monthly: 50600 },
         ],
+        bundles500NoSh: [
+          { name: '투게더 결합 기준', monthly: 40700 },
+          { name: '참 쉬운 가족 결합 기준', monthly: 41800 },
+        ],
         downMonthly: 34100,
         downPlan: '광랜안심 100M + 실속형 (월 34,100원)',
       },
@@ -981,13 +992,15 @@
       curCarrier: 'KT',
       pickCarrier: 'LG',
       speed: '1G',
+      smartHome: true,
       bundleIdx: 0,
     };
 
     function syncSupportBySpeed() {
       const info = ITV[state.pickCarrier];
-      const cut = state.speed === '500M' ? 150000 : 0;
-      const amt = Math.max(0, info.supportDefault - cut);
+      const cut500 = state.speed === '500M' ? 150000 : 0;
+      const cutSh = (state.pickCarrier === 'LG' && !state.smartHome) ? 200000 : 0;
+      const amt = Math.max(0, info.supportDefault - cut500 - cutSh);
       $('giftAmt').value = amt;
       if (state.pickCarrier === 'SK') {
         const cash = Math.max(0, amt - 200000);
@@ -995,6 +1008,10 @@
       } else {
         $('giftDesc').value = info.supportDescDefault;
       }
+    }
+
+    function syncSmartHomeVisibility() {
+      $('smartHomeField').style.display = state.pickCarrier === 'LG' ? 'block' : 'none';
     }
 
     function todayISO() {
@@ -1013,7 +1030,11 @@
     }
 
     function getActiveBundles(info) {
-      return state.speed === '500M' ? info.bundles500 : info.bundles;
+      if (state.speed === '500M') {
+        if (info.key === 'LG' && !state.smartHome && info.bundles500NoSh) return info.bundles500NoSh;
+        return info.bundles500;
+      }
+      return info.bundles;
     }
 
     function syncBundleOptions() {
@@ -1106,8 +1127,8 @@
       $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
       $('pvNewInet').textContent = state.speed === '500M' ? pick.inet500 : pick.inet;
       $('pvNewTv').textContent = pick.tv;
-      $('pvNewSmartRow').style.display = pick.smartHome ? 'grid' : 'none';
-      $('pvNewSmart').textContent = pick.smartHome || '';
+      $('pvNewSmartRow').style.display = (pick.smartHome && state.smartHome) ? 'grid' : 'none';
+      $('pvNewSmart').textContent = (pick.smartHome && state.smartHome) ? pick.smartHome : '';
       $('pvNewBundle').textContent = bundle.name;
       $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
       $('pvNewDown').textContent = pick.downPlan;
@@ -1126,6 +1147,7 @@
 
     // Bind events
     $('quoteDate').value = todayISO();
+    syncSmartHomeVisibility();
     syncBundleOptions();
 
     document.querySelectorAll('#curCarrierSeg button').forEach(btn => {
@@ -1142,6 +1164,19 @@
         document.querySelectorAll('#pickCarrierSeg button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.pickCarrier = btn.dataset.pc;
+        state.bundleIdx = 0;
+        syncSmartHomeVisibility();
+        syncSupportBySpeed();
+        syncBundleOptions();
+        render();
+      });
+    });
+
+    document.querySelectorAll('#smartHomeSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#smartHomeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.smartHome = btn.dataset.sh === 'on';
         state.bundleIdx = 0;
         syncSupportBySpeed();
         syncBundleOptions();
