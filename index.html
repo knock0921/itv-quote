@@ -827,6 +827,7 @@
                 <div class="c-rows">
                   <div class="c-row"><span class="k">인터넷</span><span class="v" id="pvNewInet">-</span></div>
                   <div class="c-row"><span class="k">TV</span><span class="v" id="pvNewTv">-</span></div>
+                  <div class="c-row" id="pvNewSmartRow" style="display:none;"><span class="k">스마트홈</span><span class="v" id="pvNewSmart">-</span></div>
                   <div class="c-row"><span class="k">결합 기준</span><span class="v" id="pvNewBundle">-</span></div>
                   <div class="c-row"><span class="k">총 지원금</span><span class="v" id="pvNewGift">-</span></div>
                   <div class="c-row"><span class="k">1년 후 최저</span><span class="v" id="pvNewDown">-</span></div>
@@ -964,8 +965,9 @@
       },
       LG: {
         key: 'LG', label: 'LG U+', dot: 'lg', color: '#9333ea', bg: '#faf5ff',
-        inet: '기가 안심 WiFi6 + 스마트홈',
+        inet: '와이파이기본 기가 안심 (기가 WiFi6)',
         tv: '기본형 방송패스 (4K UHD4)',
+        smartHome: '우리집 지킴이 Easy2+',
         supportDefault: 800000,
         supportDescDefault: '전액 현금 지급',
         bundles: [
@@ -1098,6 +1100,8 @@
       $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
       $('pvNewInet').textContent = pick.inet;
       $('pvNewTv').textContent = pick.tv;
+      $('pvNewSmartRow').style.display = pick.smartHome ? 'grid' : 'none';
+      $('pvNewSmart').textContent = pick.smartHome || '';
       $('pvNewBundle').textContent = bundle.name;
       $('pvNewGift').textContent = `${fmt(giftAmt)} (${giftDesc})`;
       $('pvNewDown').textContent = pick.downPlan;
