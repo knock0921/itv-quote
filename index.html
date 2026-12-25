@@ -721,6 +721,13 @@
           </div>
         </div>
         <div class="field">
+          <label>인터넷 속도</label>
+          <div class="seg cols-2" id="speedSeg">
+            <button type="button" data-speed="1G" class="active">1G (기본)</button>
+            <button type="button" data-speed="500M">500M (−15만)</button>
+          </div>
+        </div>
+        <div class="field">
           <label for="bundleSel">결합 기준</label>
           <select id="bundleSel"></select>
         </div>
@@ -960,8 +967,22 @@
       store: 'deokcheon',
       curCarrier: 'KT',
       pickCarrier: 'LG',
+      speed: '1G',
       bundleIdx: 0,
     };
+
+    function syncSupportBySpeed() {
+      const info = ITV[state.pickCarrier];
+      const cut = state.speed === '500M' ? 150000 : 0;
+      const amt = Math.max(0, info.supportDefault - cut);
+      $('giftAmt').value = amt;
+      if (state.pickCarrier === 'SK') {
+        const cash = Math.max(0, amt - 200000);
+        $('giftDesc').value = `신세계 20만 + 현금 ${Math.round(cash / 10000)}만`;
+      } else {
+        $('giftDesc').value = info.supportDescDefault;
+      }
+    }
 
     function todayISO() {
       const d = new Date();
@@ -1064,7 +1085,9 @@
 
       $('pvNewCarrier').textContent = pick.label;
       $('pvNewMonthly').textContent = `월 ${fmt(bundle.monthly)}`;
-      $('pvNewInet').textContent = pick.inet;
+      $('pvNewInet').textContent = state.speed === '500M'
+        ? pick.inet.replace(/기가/g, '500M').replace(/Giga /g, '500M ')
+        : pick.inet;
       $('pvNewTv').textContent = pick.tv;
       $('pvNewSmartRow').style.display = pick.smartHome ? 'grid' : 'none';
       $('pvNewSmart').textContent = pick.smartHome || '';
@@ -1103,10 +1126,18 @@
         btn.classList.add('active');
         state.pickCarrier = btn.dataset.pc;
         state.bundleIdx = 0;
-        const info = ITV[state.pickCarrier];
-        $('giftAmt').value = info.supportDefault;
-        $('giftDesc').value = info.supportDescDefault;
+        syncSupportBySpeed();
         syncBundleOptions();
+        render();
+      });
+    });
+
+    document.querySelectorAll('#speedSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#speedSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.speed = btn.dataset.speed;
+        syncSupportBySpeed();
         render();
       });
     });
