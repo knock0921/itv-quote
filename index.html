@@ -153,6 +153,7 @@
     .seg button.active.c-sk { background: var(--skt); border-color: var(--skt); }
     .seg button.active.c-kt { background: var(--kt); border-color: var(--kt); }
     .seg button.active.c-lg { background: var(--lg); border-color: var(--lg); }
+    .seg button.active.c-etc { background: #334155; border-color: #334155; }
 
     .chips {
       display: flex;
@@ -677,38 +678,50 @@
         <div class="field">
           <label>기존 통신사</label>
           <div class="seg cols-4" id="curCarrierSeg">
-            <button type="button" data-cc="SKT">SKT</button>
-            <button type="button" data-cc="KT" class="active">KT</button>
-            <button type="button" data-cc="LG U+">LG U+</button>
-            <button type="button" data-cc="기타">기타</button>
+            <button type="button" data-cc="SK" class="c-sk">SK</button>
+            <button type="button" data-cc="KT" class="c-kt active">KT</button>
+            <button type="button" data-cc="LG U+" class="c-lg">LG U+</button>
+            <button type="button" data-cc="기타" class="c-etc">기타</button>
           </div>
         </div>
         <div class="field">
           <label for="curPlan">기존 상품명</label>
           <input type="text" id="curPlan" value="인터넷 500M + TV 기본" />
           <div class="chips">
+            <button type="button" class="chip" data-plan="인터넷 100M 단독">100M 단독</button>
+            <button type="button" class="chip" data-plan="인터넷 500M 단독">500M 단독</button>
             <button type="button" class="chip" data-plan="인터넷 100M + TV 기본">100M+TV</button>
             <button type="button" class="chip" data-plan="인터넷 500M + TV 기본">500M+TV</button>
             <button type="button" class="chip" data-plan="인터넷 1G + TV 기본">1G+TV</button>
           </div>
         </div>
+        <div class="field">
+          <label>현재 약정 상태</label>
+          <div class="seg cols-3" id="curContractSeg">
+            <button type="button" data-ct="약정 만료" class="active">약정 만료</button>
+            <button type="button" data-ct="1년 미만 남음">1년 미만</button>
+            <button type="button" data-ct="1년 이상 남음">1년 이상</button>
+          </div>
+        </div>
         <div class="row-2">
           <div class="field">
             <label for="curMonthly">현재 월 요금 (원)</label>
-            <input type="number" id="curMonthly" value="44000" step="100" min="0" />
+            <input type="text" id="curMonthly" inputmode="numeric" value="44,000" />
+            <div class="chips">
+              <button type="button" class="chip" data-cur="35000">3.5만</button>
+              <button type="button" class="chip" data-cur="44000">4.4만</button>
+              <button type="button" class="chip" data-cur="50000">5만</button>
+            </div>
           </div>
           <div class="field">
             <label for="curPenalty">예상 위약금 (원)</label>
-            <input type="number" id="curPenalty" value="0" step="10000" min="0" />
+            <input type="text" id="curPenalty" inputmode="numeric" value="0" />
+            <div class="chips">
+              <button type="button" class="chip" data-pen="0">0원</button>
+              <button type="button" class="chip" data-pen="100000">10만</button>
+              <button type="button" class="chip" data-pen="200000">20만</button>
+            </div>
           </div>
-        </div>
-        <div class="chips" style="margin-top:2px;">
-          <button type="button" class="chip" data-cur="35000">월 3.5만</button>
-          <button type="button" class="chip" data-cur="44000">월 4.4만</button>
-          <button type="button" class="chip" data-cur="50000">월 5만</button>
-          <button type="button" class="chip" data-pen="0">위약금 0</button>
-          <button type="button" class="chip" data-pen="100000">위약금 10만</button>
-          <button type="button" class="chip" data-pen="200000">위약금 20만</button>
         </div>
       </div>
 
@@ -810,6 +823,7 @@
                 </div>
                 <div class="c-rows">
                   <div class="c-row"><span class="k">이용 상품</span><span class="v" id="pvCurPlan">-</span></div>
+                  <div class="c-row"><span class="k">약정 상태</span><span class="v" id="pvCurContract">약정 만료</span></div>
                   <div class="c-row"><span class="k">1년 납부액</span><span class="v" id="pvCurYear">-</span></div>
                   <div class="c-row"><span class="k">예상 위약금</span><span class="v" id="pvCurPen">-</span></div>
                   <div class="c-row"><span class="k">사은품 혜택</span><span class="v">없음 (0원)</span></div>
@@ -1005,11 +1019,15 @@
     const state = {
       store: 'deokcheon',
       curCarrier: 'KT',
+      curContract: '약정 만료',
       pickCarrier: 'LG',
       speed: '1G',
       smartHome: true,
       bundleIdx: 0,
     };
+
+    const parseMoney = (val) => Math.max(0, Number(String(val || '').replace(/[^\d]/g, '')) || 0);
+    const fmtComma = (v) => parseMoney(v).toLocaleString('ko-KR');
 
     function syncSupportBySpeed() {
       const info = ITV[state.pickCarrier];
@@ -1081,8 +1099,8 @@
       const custName = $('custName').value.trim();
       const staffName = $('staffName').value.trim();
       const curPlan = $('curPlan').value.trim() || '인터넷 + TV';
-      const curMonthly = Math.max(0, Number($('curMonthly').value) || 0);
-      const curPenalty = Math.max(0, Number($('curPenalty').value) || 0);
+      const curMonthly = parseMoney($('curMonthly').value);
+      const curPenalty = parseMoney($('curPenalty').value);
       const giftAmt = Math.max(0, Number($('giftAmt').value) || 0);
       const giftDesc = $('giftDesc').value.trim() || '현금 지원';
       const memo = $('staffMemo').value.trim();
@@ -1136,6 +1154,7 @@
       $('pvCurCarrier').textContent = state.curCarrier;
       $('pvCurMonthly').textContent = `월 ${fmt(curMonthly)}`;
       $('pvCurPlan').textContent = curPlan;
+      $('pvCurContract').textContent = state.curContract;
       $('pvCurYear').textContent = fmt(curMonthly * 12);
       $('pvCurPen').textContent = fmt(curPenalty);
 
@@ -1220,17 +1239,34 @@
       render();
     });
 
+    document.querySelectorAll('#curContractSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#curContractSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.curContract = btn.dataset.ct;
+        render();
+      });
+    });
+
     document.querySelectorAll('.chip[data-plan]').forEach(ch => {
       ch.addEventListener('click', () => { $('curPlan').value = ch.dataset.plan; render(); });
     });
     document.querySelectorAll('.chip[data-cur]').forEach(ch => {
-      ch.addEventListener('click', () => { $('curMonthly').value = ch.dataset.cur; render(); });
+      ch.addEventListener('click', () => { $('curMonthly').value = fmtComma(ch.dataset.cur); render(); });
     });
     document.querySelectorAll('.chip[data-pen]').forEach(ch => {
-      ch.addEventListener('click', () => { $('curPenalty').value = ch.dataset.pen; render(); });
+      ch.addEventListener('click', () => { $('curPenalty').value = fmtComma(ch.dataset.pen); render(); });
     });
 
-    ['custName', 'staffName', 'quoteDate', 'curPlan', 'curMonthly', 'curPenalty', 'giftAmt', 'giftDesc', 'staffMemo']
+    ['curMonthly', 'curPenalty'].forEach(id => {
+      $(id).addEventListener('input', e => {
+        const raw = e.target.value.replace(/[^\d]/g, '');
+        e.target.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+        render();
+      });
+    });
+
+    ['custName', 'staffName', 'quoteDate', 'curPlan', 'giftAmt', 'giftDesc', 'staffMemo']
       .forEach(id => $(id).addEventListener('input', render));
 
     $('printBtn').addEventListener('click', () => {
@@ -1242,8 +1278,8 @@
       const pick = ITV[state.pickCarrier];
       const bList = getActiveBundles(pick);
       const b = bList[state.bundleIdx] || bList[0];
-      const curM = Math.max(0, Number($('curMonthly').value) || 0);
-      const pen = Math.max(0, Number($('curPenalty').value) || 0);
+      const curM = parseMoney($('curMonthly').value);
+      const pen = parseMoney($('curPenalty').value);
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
       const net = gift - ((b.monthly - curM) * 12) - pen;
       const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
