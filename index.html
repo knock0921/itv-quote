@@ -701,12 +701,13 @@
 
       <div class="group">
         <div class="group-title">🧩 결합 구성 (유심 이동 추가)</div>
-        <div class="seg" style="grid-template-columns: repeat(5, 1fr);" id="usimCountSeg">
-          <button type="button" data-uc="0" class="active">MIT</button>
-          <button type="button" data-uc="1">MUIT</button>
-          <button type="button" data-uc="2">MUUIT</button>
-          <button type="button" data-uc="3">MUUUIT</button>
-          <button type="button" data-uc="4">MUUUUIT</button>
+        <div class="seg" style="grid-template-columns: repeat(3, 1fr);" id="usimCountSeg">
+          <button type="button" data-uc="0" data-code="MIT" class="active">MIT</button>
+          <button type="button" data-uc="1" data-code="UIT">UIT</button>
+          <button type="button" data-uc="1" data-code="MUIT">MUIT</button>
+          <button type="button" data-uc="2" data-code="MUUIT">MUUIT</button>
+          <button type="button" data-uc="3" data-code="MUUUIT">MUUUIT</button>
+          <button type="button" data-uc="4" data-code="MUUUUIT">MUUUUIT</button>
         </div>
       </div>
 
@@ -1118,6 +1119,7 @@
     const state = {
       store: 'deokcheon',
       usimCount: 0,
+      comboCode: 'MIT',
       curCarrier: 'KT',
       curContract: '약정 만료',
       pickCarrier: 'LG',
@@ -1221,9 +1223,9 @@
       nc.style.setProperty('--pick-color', pick.color);
       nc.style.setProperty('--pick-bg', pick.bg);
 
-      // Core math (MIT + optional USIM M+6m)
+      // Core math (MIT / UIT / MUIT+ optional USIM M+6m)
       const uCnt = state.usimCount || 0;
-      const comboCode = COMBO_LABELS[uCnt] || 'MIT';
+      const comboCode = state.comboCode || COMBO_LABELS[uCnt] || 'MIT';
       const uPlan = USIM_PLANS[state.pickCarrier];
       const uCurM = parseMoney($('usimCurMonthly').value);
       const uGiftPer = parseMoney($('usimGiftPer').value);
@@ -1419,6 +1421,7 @@
         document.querySelectorAll('#usimCountSeg button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.usimCount = Number(btn.dataset.uc) || 0;
+        state.comboCode = btn.dataset.code || COMBO_LABELS[state.usimCount] || 'MIT';
         $('usimGroup').style.display = state.usimCount > 0 ? 'block' : 'none';
         render();
       });
@@ -1455,7 +1458,7 @@
       const pen = parseMoney($('curPenalty').value);
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
       const uCnt = state.usimCount || 0;
-      const comboCode = COMBO_LABELS[uCnt] || 'MIT';
+      const comboCode = state.comboCode || COMBO_LABELS[uCnt] || 'MIT';
       const uPlan = USIM_PLANS[state.pickCarrier];
       const uCurM = parseMoney($('usimCurMonthly').value);
       const uGiftPer = parseMoney($('usimGiftPer').value);
