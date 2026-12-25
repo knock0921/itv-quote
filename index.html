@@ -1270,7 +1270,7 @@
       $('pvEqNet').textContent = fmtSigned(netGain);
 
       // Left / Right comparison cards
-      $('pvCurCarrier').textContent = uCnt > 0 ? `${state.curCarrier} (${comboCode})` : state.curCarrier;
+      $('pvCurCarrier').textContent = state.curCarrier;
       $('pvCurMonthly').textContent = uCnt > 0
         ? `월 ${fmt(curMonthly + uCurM * uCnt)}`
         : `월 ${fmt(curMonthly)}`;
