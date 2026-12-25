@@ -619,8 +619,46 @@
 
     @media (max-width: 1120px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
-      .stage { padding: 16px; }
+      .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 14px 18px; }
+      .stage { padding: 14px 12px calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+      .sheet { width: 100%; max-width: 100%; min-height: auto; border-radius: 14px; }
+      .sheet-body { padding: 20px 16px 18px; gap: 16px; }
+    }
+
+    @media (max-width: 640px) {
+      html, body { overflow-x: hidden; width: 100%; }
+      input[type="text"], input[type="number"], input[type="date"], select, textarea {
+        font-size: 16px; /* prevent iOS Safari auto-zoom */
+        padding: 9px 10px;
+      }
+      textarea { height: 52px; min-height: 52px; }
+      .seg button { padding: 8px 4px; font-size: 12.5px; }
+      .chip { padding: 5px 9px; font-size: 11.5px; }
+      .actions { grid-template-columns: 1fr; gap: 8px; }
+      .btn { padding: 12px 14px; font-size: 14px; }
+
+      .q-head { flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 12px; }
+      .q-head h2 { font-size: 20px; }
+      .q-head-sub { font-size: 12px; }
+      .q-meta { text-align: left; white-space: normal; font-size: 11.5px; }
+
+      .verdict { flex-direction: column; align-items: stretch; padding: 16px 16px; gap: 12px; }
+      .v-main { font-size: 21px; }
+      .v-sub { font-size: 12px; }
+      .v-eq { min-width: 0; width: 100%; font-size: 12.5px; padding: 11px 13px; }
+
+      .compare { grid-template-columns: 1fr; gap: 8px; }
+      .c-arrow { transform: rotate(90deg); text-align: center; padding: 2px 0; font-size: 18px; }
+      .c-card { padding: 16px 15px; }
+      .c-price { font-size: 21px; }
+      .c-rows { font-size: 12px; gap: 8px; }
+      .c-row { grid-template-columns: 74px 1fr; }
+
+      .timeline { grid-template-columns: 1fr; gap: 8px; }
+      .tl-item { padding: 13px 13px; }
+      .notice-box { padding: 13px 14px; font-size: 11.5px; line-height: 1.7; }
+      .q-foot { flex-direction: column; gap: 6px; text-align: left !important; }
+      .q-foot > div:last-child { text-align: left !important; }
     }
 
     /* A4 exact print styles */
