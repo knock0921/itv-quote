@@ -952,6 +952,7 @@
         ],
         bundles500: [
           { name: '총액 결합 / 프리미엄 가족 결합 기준', monthly: 49500 },
+          { name: '프리미엄 싱글 결합 기준', monthly: 55000 },
         ],
         downMonthly: 38500,
         downPlan: '슬림 100M + 지니TV 베이직 (월 38,500원)',
@@ -967,6 +968,10 @@
         bundles: [
           { name: '투게더 결합 기준', monthly: 52800 },
           { name: '참쉬운 결합 기준', monthly: 50600 },
+        ],
+        bundlesNoSh: [
+          { name: '투게더 결합 기준', monthly: 46200 },
+          { name: '참쉬운 결합 기준', monthly: 44000 },
         ],
         bundles500: [
           { name: '투게더 결합 기준', monthly: 49500 },
@@ -1036,6 +1041,7 @@
         if (info.key === 'LG' && !state.smartHome && info.bundles500NoSh) return info.bundles500NoSh;
         return info.bundles500;
       }
+      if (info.key === 'LG' && !state.smartHome && info.bundlesNoSh) return info.bundlesNoSh;
       return info.bundles;
     }
 
