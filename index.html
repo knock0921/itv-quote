@@ -1025,7 +1025,7 @@
             </div>
             <div class="v-eq">
               <div class="v-eq-row"><span>총 지원금</span><strong id="pvEqGift">-</strong></div>
-              <div class="v-eq-row"><span>1년 요금 차액</span><strong id="pvEqDiff">-</strong></div>
+              <div class="v-eq-row"><span id="pvEqDiffLabel">1년 요금 차액</span><strong id="pvEqDiff">-</strong></div>
               <div class="v-eq-row"><span>예상 위약금</span><strong id="pvEqPen">-</strong></div>
               <div class="v-eq-row total"><span>최종 실질 이득</span><span id="pvEqNet">-</span></div>
             </div>
@@ -1047,7 +1047,7 @@
                 <div class="c-rows">
                   <div class="c-row"><span class="k">이용 상품</span><span class="v" id="pvCurPlan">-</span></div>
                   <div class="c-row"><span class="k">약정 상태</span><span class="v" id="pvCurContract">약정 만료</span></div>
-                  <div class="c-row"><span class="k">1년 납부액</span><span class="v" id="pvCurYear">-</span></div>
+                  <div class="c-row"><span class="k" id="pvCurYearLabel">1년 납부액</span><span class="v" id="pvCurYear">-</span></div>
                   <div class="c-row" id="pvCurUsimRow" style="display:none;"><span class="k" id="pvCurUsimKey">기존 휴대폰</span><span class="v" id="pvCurUsim">-</span></div>
                   <div class="c-row"><span class="k">예상 위약금</span><span class="v" id="pvCurPen">-</span></div>
                   <div class="c-row"><span class="k">사은품 혜택</span><span class="v">없음 (0원)</span></div>
@@ -1427,8 +1427,10 @@
       $('pvCurContract').textContent = state.curContract;
       $('pvCurYear').textContent = fmt(curMonthly * 12);
       $('pvCurUsimRow').style.display = uCnt > 0 ? 'grid' : 'none';
+      $('pvEqDiffLabel').textContent = uCnt > 0 ? '통합 요금 차액' : '1년 요금 차액';
+      $('pvCurYearLabel').textContent = uCnt > 0 ? '인+TV 1년' : '1년 납부액';
       $('pvCurUsimKey').textContent = `기존 휴대폰 (${uCnt}명)`;
-      $('pvCurUsim').textContent = `월 ${fmt(uCurM * uCnt)} (1인 ${fmt(uCurM)})`;
+      $('pvCurUsim').textContent = uCnt > 1 ? `월 ${fmt(uCurM * uCnt)} (1인 ${fmt(uCurM)})` : `월 ${fmt(uCurM)}`;
       $('pvCurPen').textContent = fmt(curPenalty);
 
       $('pvNewCarrier').textContent = uCnt > 0 ? `${pick.label} (${comboCode})` : pick.label;
