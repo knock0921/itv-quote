@@ -422,7 +422,7 @@
     /* Side-by-side comparison */
     .compare {
       display: grid;
-      grid-template-columns: 1fr 26px 1fr;
+      grid-template-columns: 0.84fr 20px 1.16fr;
       align-items: stretch;
       gap: 8px;
     }
@@ -501,8 +501,10 @@
       gap: 6px;
       align-items: start;
     }
+    .c-card.new .c-row { grid-template-columns: 68px 1fr; gap: 4px; }
     .c-row .k { color: var(--muted); font-weight: 700; white-space: nowrap; }
     .c-row .v { color: var(--ink); font-weight: 700; text-align: right; word-break: keep-all; }
+    .c-one-line { white-space: nowrap; font-size: 11px; letter-spacing: -0.02em; }
 
     /* Dedicated total gift spotlight bar — mathematically centered on amount */
     .gift-spotlight {
@@ -775,6 +777,8 @@
       .v-eq { min-width: 0; width: 100%; font-size: 12.5px; padding: 11px 13px; }
 
       .compare { grid-template-columns: 1fr; gap: 8px; }
+      .c-card.new .c-row { grid-template-columns: 78px 1fr; }
+      .c-one-line { white-space: normal; font-size: 11.8px; letter-spacing: 0; }
       .c-arrow { transform: rotate(90deg); text-align: center; padding: 2px 0; font-size: 18px; }
       .c-card { padding: 16px 15px; }
       .c-price { font-size: 21px; }
@@ -1437,14 +1441,8 @@
       $('pvNewMonthly').textContent = uCnt > 0
         ? `월 ${fmt(bundle.monthly + uPlan.dc25 * uCnt)}`
         : `월 ${fmt(bundle.monthly)}`;
-      const splitParen = s => {
-        const m = String(s || '').match(/^(.*?)\s*\(([^)]+)\)$/);
-        return m
-          ? `<span style="white-space:nowrap;">${m[1].trim()}</span><br><span style="font-size:11.2px;font-weight:700;opacity:0.85;white-space:nowrap;">(${m[2].trim()})</span>`
-          : s;
-      };
-      $('pvNewInet').innerHTML = splitParen(state.speed === '500M' ? pick.inet500 : pick.inet);
-      $('pvNewTv').innerHTML = splitParen(pick.tv);
+      $('pvNewInet').innerHTML = `<span class="c-one-line">${state.speed === '500M' ? pick.inet500 : pick.inet}</span>`;
+      $('pvNewTv').innerHTML = `<span class="c-one-line">${pick.tv}</span>`;
       $('pvNewSmartRow').style.display = (pick.smartHome && state.smartHome) ? 'grid' : 'none';
       $('pvNewSmart').textContent = (pick.smartHome && state.smartHome) ? pick.smartHome : '';
       $('pvNewBundle').textContent = bundle.name;
