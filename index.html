@@ -578,9 +578,9 @@
       margin-bottom: 6px;
     }
     .tl-desc {
-      font-size: 11.8px;
+      font-size: 11.4px;
       color: #475569;
-      line-height: 1.55;
+      line-height: 1.65;
       font-weight: 600;
       word-break: keep-all;
     }
@@ -1345,21 +1345,25 @@
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
       $('pvNewDown').textContent = pick.downPlan;
 
-      // Timeline (clean intentional line breaks, zero orphan wraps)
+      // Timeline (crisp 3-line rhythm across all 3 cards, zero orphan wraps)
       const startDot = formatDot(qDate);
       const endDot = addYearStr(qDate);
       const downDiffText = downDiff === 0
         ? '동일'
         : (downDiff > 0 ? `월 +${fmt(downDiff)}` : `월 ${fmt(Math.abs(downDiff))} 절약`);
+      const dpMatch = pick.downPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
+      const dpName = dpMatch ? dpMatch[1].trim() : pick.downPlan;
+      const dpPrice = dpMatch ? dpMatch[2].trim() : '';
+      const dpLine = dpPrice ? `${dpPrice} · <strong>${downDiffText}</strong>` : `현재 대비 <strong>${downDiffText}</strong>`;
       $('pvTl1Desc').innerHTML = (uCnt > 0 && uGiftTotal > 0)
-        ? `개통 후 총 ${fmt(totalGift)} 지급<br>(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})<br>기존 인터넷은 새 설치 후 해지!`
-        : `개통 후 ${fmt(totalGift)} (${giftDesc}) 지급<br>기존 인터넷은 새 설치 후 해지!`;
+        ? `개통 후 총 <strong>${fmt(totalGift)}</strong> 지급<br>(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})<br>기존 인터넷은 새 설치 후 해지!`
+        : `개통 후 <strong>${fmt(totalGift)}</strong> 지급<br>(${giftDesc})<br>기존 인터넷은 새 설치 후 해지!`;
       $('pvTl2Desc').innerHTML = uCnt > 0
-        ? `인+TV: 1년 월 ${fmt(bundle.monthly)}<br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
-        : `${startDot} ~ ${endDot}<br>월 ${fmt(bundle.monthly)} 기준 유지`;
+        ? `인+TV: 1년 <strong>월 ${fmt(bundle.monthly)}</strong><br>유심(${uCnt}명): M+6개월 유지<br>(이후 이동·해지·기변 자유)`
+        : `${startDot} ~ ${endDot}<br><strong>월 ${fmt(bundle.monthly)}</strong> 기준 유지<br>(M+12개월 약정 유지)`;
       $('pvTl3Desc').innerHTML = uCnt > 0
-        ? `유심: M+6개월 후 자유 변경<br>인+TV: ${pick.downPlan}<br>현재 대비 <strong>${downDiffText}</strong>`
-        : `${endDot} 이후 변경 가능<br>${pick.downPlan}<br>현재 대비 <strong>${downDiffText}</strong>`;
+        ? `유심: M+6개월 후 자유 변경<br>인+TV: ${dpName}<br>${dpLine}`
+        : `${endDot} 이후 변경 가능<br>${dpName}<br>${dpLine}`;
 
       // Memo
       $('pvMemoBox').style.display = memo ? 'block' : 'none';
