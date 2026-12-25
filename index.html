@@ -1335,15 +1335,18 @@
       $('pvNewBundle').textContent = bundle.name;
       $('pvNewUsimRow').style.display = uCnt > 0 ? 'grid' : 'none';
       $('pvNewUsimKey').textContent = `유심 이동 (${uCnt}명)`;
-      $('pvNewUsim').textContent = `${uPlan.name} 선약25% 월 ${fmt(uPlan.dc25 * uCnt)}`;
+      $('pvNewUsim').innerHTML = `${uPlan.name}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(선약25% 월 ${fmt(uPlan.dc25 * uCnt)})</span>`;
       const addon = (pick.smartHome && state.smartHome && pick.installShAddon) ? pick.installShAddon : 0;
       const instText = `평일 ${fmt(pick.installWeekday + addon)} / 주말·야간 ${fmt(pick.installWeekend + addon)}`;
-      $('pvNewGift').textContent = (uCnt > 0 && uGiftTotal > 0)
-        ? `${fmt(totalGift)} (인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})`
-        : `${fmt(totalGift)} (${giftDesc})`;
+      const dpMatchCard = pick.downPlan.match(/^(.*?)\s*\(([^)]+)\)$/);
+      $('pvNewGift').innerHTML = (uCnt > 0 && uGiftTotal > 0)
+        ? `${fmt(totalGift)}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(인+TV ${fmt(giftAmt)} + 유심 ${fmt(uGiftTotal)})</span>`
+        : `${fmt(totalGift)}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${giftDesc})</span>`;
       $('pvNoteInstall').textContent = instText;
       $('pvNoteUsimWrap').style.display = uCnt > 0 ? 'inline' : 'none';
-      $('pvNewDown').textContent = pick.downPlan;
+      $('pvNewDown').innerHTML = dpMatchCard
+        ? `${dpMatchCard[1].trim()}<br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${dpMatchCard[2].trim()})</span>`
+        : pick.downPlan;
 
       // Timeline (crisp 3-line rhythm across all 3 cards, zero orphan wraps)
       const startDot = formatDot(qDate);
