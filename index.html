@@ -1435,8 +1435,14 @@
       $('pvNewMonthly').textContent = uCnt > 0
         ? `월 ${fmt(bundle.monthly + uPlan.dc25 * uCnt)}`
         : `월 ${fmt(bundle.monthly)}`;
-      $('pvNewInet').textContent = state.speed === '500M' ? pick.inet500 : pick.inet;
-      $('pvNewTv').textContent = pick.tv;
+      const splitParen = s => {
+        const m = String(s || '').match(/^(.*?)\s*\(([^)]+)\)$/);
+        return m
+          ? `<span style="white-space:nowrap;">${m[1].trim()}</span><br><span style="font-size:11.2px;font-weight:700;opacity:0.85;white-space:nowrap;">(${m[2].trim()})</span>`
+          : s;
+      };
+      $('pvNewInet').innerHTML = splitParen(state.speed === '500M' ? pick.inet500 : pick.inet);
+      $('pvNewTv').innerHTML = splitParen(pick.tv);
       $('pvNewSmartRow').style.display = (pick.smartHome && state.smartHome) ? 'grid' : 'none';
       $('pvNewSmart').textContent = (pick.smartHome && state.smartHome) ? pick.smartHome : '';
       $('pvNewBundle').textContent = bundle.name;
