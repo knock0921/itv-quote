@@ -504,62 +504,47 @@
     .c-row .k { color: var(--muted); font-weight: 700; white-space: nowrap; }
     .c-row .v { color: var(--ink); font-weight: 700; text-align: right; word-break: keep-all; }
 
-    /* Dedicated total gift spotlight bar (replaces cramped inner row) */
+    /* Dedicated total gift spotlight bar — dead-center aligned */
     .gift-spotlight {
       margin-top: 12px;
-      padding: 14px 20px;
+      padding: 15px 22px;
       border-radius: 13px;
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
       color: #fff;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      justify-content: center;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
     }
     .gs-left {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
-      gap: 6px 12px;
+      gap: 6px 14px;
+      text-align: center;
     }
     .gs-label {
-      font-size: 11.5px;
+      font-size: 13.5px;
       font-weight: 800;
+      line-height: 1;
       color: #93c5fd;
       white-space: nowrap;
     }
     .gs-amount {
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 900;
+      line-height: 1;
       letter-spacing: -0.02em;
       color: #ffffff;
       white-space: nowrap;
     }
     .gs-sub {
-      font-size: 11.8px;
+      font-size: 13px;
       font-weight: 700;
+      line-height: 1;
       color: #dbeafe;
       white-space: nowrap;
-    }
-    .gs-right {
-      text-align: right;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 11.2px;
-      line-height: 1.45;
-      color: #e2e8f0;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .gs-right strong { color: #ffffff; font-weight: 800; }
-    .gs-right-k {
-      font-size: 9.8px;
-      font-weight: 800;
-      color: #93c5fd;
-      margin-bottom: 1px;
     }
 
     /* Section title */
@@ -789,9 +774,9 @@
 
       .timeline { grid-template-columns: 1fr; gap: 8px; }
       .row-3 { grid-template-columns: 1fr 1fr; }
-      .gift-spotlight { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px; }
-      .gs-amount { font-size: 22px; }
-      .gs-right { text-align: left; white-space: normal; }
+      .gift-spotlight { padding: 14px 16px; }
+      .gs-left { flex-direction: column; gap: 6px; }
+      .gs-amount { font-size: 24px; }
       .tl-item { padding: 13px 13px; }
       .notice-box { padding: 13px 14px; font-size: 11.5px; line-height: 1.7; }
       .q-foot { flex-direction: column; gap: 6px; text-align: left !important; }
@@ -1085,10 +1070,6 @@
                 <span class="gs-label">🎁 개통 시 총 지원금</span>
                 <span class="gs-amount" id="pvSpotAmt">-</span>
                 <span class="gs-sub" id="pvSpotSub">-</span>
-              </div>
-              <div class="gs-right">
-                <div class="gs-right-k" id="pvYearLabel">1년 총 납부액 비교</div>
-                <div id="pvYearVals">-</div>
               </div>
             </div>
           </section>
@@ -1467,12 +1448,6 @@
       $('pvNewDown').innerHTML = dpMatchCard
         ? `<span style="white-space:nowrap;font-size:11.2px;">${dpMatchCard[1].trim()}</span><br><span style="font-size:11.2px;font-weight:700;opacity:0.85;">(${dpMatchCard[2].trim()})</span>`
         : effDownPlan;
-
-      // Total payment comparison strip (1Y for MIT, 1Y I+TV + 6M USIM for UIT/MUIT+)
-      const curTotalPay = curMonthly * 12 + (uCnt > 0 ? uCurM * uCnt * 6 : 0);
-      const newTotalPay = bundle.monthly * 12 + (uCnt > 0 ? uPlan.dc25 * uCnt * 6 : 0);
-      $('pvYearLabel').textContent = uCnt > 0 ? '기준 기간 총 납부액 (1년+유심6개월)' : '1년 총 납부액 비교';
-      $('pvYearVals').innerHTML = `기존 <strong>${fmt(curTotalPay)}</strong> → 변경 <strong>${fmt(newTotalPay)}</strong>`;
 
       // Timeline (crisp 3-line rhythm across all 3 cards, zero orphan wraps)
       const startDot = formatDot(qDate);
