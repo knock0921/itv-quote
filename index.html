@@ -653,16 +653,6 @@
       </div>
 
       <div class="group">
-        <div class="group-title">🏪 매장 선택</div>
-        <div class="seg cols-2" id="storeSeg">
-          <button type="button" data-store="deokcheon" class="active">휴대폰아울렛 덕천</button>
-          <button type="button" data-store="sajik">직폰 사직점</button>
-          <button type="button" data-store="guseo">직폰 구서점</button>
-          <button type="button" data-store="namgu">와싸폰 남구점</button>
-        </div>
-      </div>
-
-      <div class="group">
         <div class="group-title">👤 고객 · 상담 정보</div>
         <div class="row-2">
           <div class="field">
@@ -764,9 +754,6 @@
           <!-- Header -->
           <header class="q-head">
             <div>
-              <div class="q-brand">
-                <span class="q-store-pill" id="pvStorePill">휴대폰아울렛 덕천점</span>
-              </div>
               <h2>인터넷 · TV 맞춤 비교 견적서</h2>
               <p class="q-head-sub">고객님 기존 요금 기준으로 1년 실질 이득과 이후 변경 요금까지 투명하게 비교해 드립니다.</p>
             </div>
@@ -894,12 +881,12 @@
           <!-- Footer -->
           <footer class="q-foot">
             <div>
-              <strong id="pvFootStore">휴대폰아울렛 덕천점</strong><br />
-              <span id="pvFootInfo">-</span>
+              <strong>인터넷 · TV 맞춤 비교 견적서</strong><br />
+              <span>본 견적서는 작성일 기준 안내용 자료입니다.</span>
             </div>
             <div style="text-align:right;">
-              본 견적서는 작성일 기준 안내용 자료이며,<br />
-              설치 가능 속도·결합 조건에 따라 일부 변동될 수 있습니다.
+              설치 가능 속도·결합 조건에 따라<br />
+              일부 요금 및 지원금이 변동될 수 있습니다.
             </div>
           </footer>
         </div>
@@ -1045,10 +1032,7 @@
       const pick = ITV[state.pickCarrier];
       const bundle = pick.bundles[state.bundleIdx] || pick.bundles[0];
 
-      // Header & footer
-      $('pvStorePill').textContent = st.name;
-      $('pvFootStore').textContent = st.name;
-      $('pvFootInfo').textContent = st.info;
+      // Header & date
       $('pvDate').textContent = formatDot(qDate);
       $('pvCustRow').style.display = custName ? 'block' : 'none';
       $('pvCust').textContent = custName || '-';
@@ -1209,7 +1193,7 @@
       const gift = Math.max(0, Number($('giftAmt').value) || 0);
       const net = gift - ((b.monthly - curM) * 12) - pen;
       const text = [
-        `[${st.name} · 인터넷+TV 비교 견적 안내]`,
+        `[인터넷+TV 비교 견적 안내]`,
         `• 기존: ${state.curCarrier} / 월 ${fmt(curM)}${pen > 0 ? ` (위약금 ${fmt(pen)})` : ''}`,
         `• 변경: ${pick.label} (${b.name}) / 월 ${fmt(b.monthly)}`,
         `• 지원금: ${fmt(gift)} (${$('giftDesc').value.trim() || '현금 지원'})`,
